@@ -1,0 +1,343 @@
+<!-- Section Title -->
+<h2 class="section-title">{{ t.t('dir.title') }}</h2>
+
+<!-- Search & Filters -->
+<section class="filters">
+  <div class="filters__row">
+    <div class="filters__field filters__field--search">
+      <svg class="filters__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input
+        type="text"
+        class="filters__input"
+        [placeholder]="t.t('dir.searchPlaceholder')"
+        [(ngModel)]="searchQuery"
+      />
+    </div>
+    <div class="filters__field">
+      <select class="filters__select" [(ngModel)]="selectedTransportType">
+        <option value="">{{ t.t('dir.transportType') }}</option>
+        @for (type of allTransportTypes; track type.ar) {
+          <option [value]="type.ar">{{ bl(type) }}</option>
+        }
+      </select>
+    </div>
+    <div class="filters__field">
+      <select class="filters__select" [(ngModel)]="selectedRegion">
+        <option value="">{{ t.t('dir.region') }}</option>
+        @for (region of allRegions; track region.ar) {
+          <option [value]="region.ar">{{ bl(region) }}</option>
+        }
+      </select>
+    </div>
+  </div>
+  <div class="filters__row filters__row--secondary">
+    <label class="filters__check">
+      <input type="checkbox" [(ngModel)]="acceptsOnline" />
+      <span class="filters__check-box"></span>
+      {{ t.t('dir.acceptsOnline') }}
+    </label>
+    <label class="filters__check">
+      <input type="checkbox" [(ngModel)]="supportsTracking" />
+      <span class="filters__check-box"></span>
+      {{ t.t('dir.supportsTracking') }}
+    </label>
+    <a class="btn btn--primary btn--cta" routerLink="/create-request">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+      {{ t.t('dir.sendRequest') }}
+    </a>
+  </div>
+</section>
+
+<!-- Results Count -->
+<div class="results-bar">
+  <span class="results-bar__count">{{ carriers.length }} {{ t.t('dir.carriers') }}</span>
+</div>
+
+<!-- Carriers Grid -->
+<section class="carriers-grid">
+  @for (carrier of paginatedCarriers; track carrier.id) {
+    <article class="card">
+      <div class="card__header">
+        <div class="card__avatar">
+          {{ getCarrierName(carrier).charAt(0) }}
+        </div>
+        <div class="card__info">
+          <h3 class="card__name">{{ getCarrierName(carrier) }}</h3>
+          <span class="card__license">{{ getCarrierLicense(carrier) }}</span>
+        </div>
+      </div>
+
+      <div class="card__body">
+        <div class="card__meta">
+          <div class="card__meta-item">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>{{ getCarrierRegions(carrier) }}</span>
+          </div>
+          <div class="card__tags">
+            @for (type of getCarrierTypes(carrier); track type) {
+              <span class="tag">{{ type }}</span>
+            }
+          </div>
+        </div>
+
+        <div class="card__badges">
+          @if (carrier.acceptsOnline) {
+            <span class="badge badge--success">{{ t.t('dir.acceptsElectronic') }}</span>
+          }
+          @if (carrier.supportsTracking) {
+            <span class="badge badge--info">{{ t.t('dir.supportsTracking') }}</span>
+          }
+        </div>
+      </div>
+
+      <div class="card__footer">
+        <div class="card__rating">
+          <div class="card__stars">
+            @for (star of getStars(carrier.rating); track $index) {
+              <svg
+                width="14" height="14" viewBox="0 0 24 24"
+                [attr.fill]="star ? '#f59e0b' : 'none'"
+                [attr.stroke]="star ? '#f59e0b' : '#d0d5dd'"
+                stroke-width="2"
+              >
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+            }
+          </div>
+          <span class="card__rating-text">{{ carrier.rating }}</span>
+          <span class="card__review-count">({{ carrier.reviewCount }} {{ t.t('dir.reviews') }})</span>
+        </div>
+        <div class="card__actions">
+          <button class="btn btn--outline btn--sm" (click)="openDetails(carrier)">{{ t.t('dir.carrierDetails') }}</button>
+          <button class="btn btn--primary btn--sm" (click)="openRequestModal(carrier)">{{ t.t('dir.sendToCarrier') }}</button>
+        </div>
+      </div>
+    </article>
+  }
+</section>
+
+<!-- Pagination -->
+@if (totalPages > 1) {
+  <div class="pagination">
+    <button class="pagination__btn" [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    @for (page of pages; track page) {
+      <button class="pagination__page" [class.pagination__page--active]="currentPage === page" (click)="goToPage(page)">{{ page }}</button>
+    }
+    <button class="pagination__btn" [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+  </div>
+}
+
+<!-- Carrier Details Modal -->
+@if (detailCarrier) {
+  <div class="modal-backdrop" (click)="closeDetails()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal__header">
+        <h2 class="modal__title">{{ t.t('dir.carrierDetails') }}</h2>
+        <button class="modal__close" (click)="closeDetails()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal__body">
+        <!-- Carrier Header -->
+        <div class="modal__carrier-header">
+          <div class="modal__carrier-avatar">{{ getCarrierName(detailCarrier).charAt(0) }}</div>
+          <div>
+            <h3 class="modal__carrier-name">{{ getCarrierName(detailCarrier) }}</h3>
+            <span class="modal__carrier-license">{{ getCarrierLicense(detailCarrier) }}</span>
+          </div>
+        </div>
+
+        <!-- Rating -->
+        <div class="modal__section">
+          <h4 class="modal__section-title">{{ t.t('dir.rating') }}</h4>
+          <div class="modal__rating-row">
+            <div class="modal__rating-stars">
+              @for (star of getStars(detailCarrier.rating); track $index) {
+                <svg width="18" height="18" viewBox="0 0 24 24"
+                  [attr.fill]="star ? '#f59e0b' : 'none'"
+                  [attr.stroke]="star ? '#f59e0b' : '#d0d5dd'" stroke-width="2">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                </svg>
+              }
+            </div>
+            <span class="modal__rating-num">{{ detailCarrier.rating }} {{ t.t('dir.outOf5') }}</span>
+            <span class="modal__rating-count">({{ detailCarrier.reviewCount }} {{ t.t('dir.reviews') }})</span>
+          </div>
+        </div>
+
+        <!-- Regions -->
+        <div class="modal__section">
+          <h4 class="modal__section-title">{{ t.t('dir.coveredRegions') }}</h4>
+          <div class="modal__tags">
+            @for (region of (t.isArabic() ? detailCarrier.regions : detailCarrier.regionsEn); track region) {
+              <span class="modal__tag">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                {{ region }}
+              </span>
+            }
+          </div>
+        </div>
+
+        <!-- Transport Types -->
+        <div class="modal__section">
+          <h4 class="modal__section-title">{{ t.t('dir.transportTypes') }}</h4>
+          <div class="modal__tags">
+            @for (type of getCarrierTypes(detailCarrier); track type) {
+              <span class="modal__tag modal__tag--green">{{ type }}</span>
+            }
+          </div>
+        </div>
+
+        <!-- Features -->
+        <div class="modal__section">
+          <h4 class="modal__section-title">{{ t.t('dir.features') }}</h4>
+          <div class="modal__features">
+            <div class="modal__feature" [class.modal__feature--active]="detailCarrier.acceptsOnline">
+              @if (detailCarrier.acceptsOnline) {
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              } @else {
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              }
+              {{ t.t('dir.acceptsElectronic') }}
+            </div>
+            <div class="modal__feature" [class.modal__feature--active]="detailCarrier.supportsTracking">
+              @if (detailCarrier.supportsTracking) {
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              } @else {
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              }
+              {{ t.t('dir.supportsLiveTracking') }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact -->
+        <div class="modal__section">
+          <h4 class="modal__section-title">{{ t.t('dir.contactInfo') }}</h4>
+          <div class="modal__contact-grid">
+            @if (detailCarrier.contactPerson || detailCarrier.contactPersonEn) {
+              <div class="modal__contact-item">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span>{{ t.isArabic() ? detailCarrier.contactPerson : detailCarrier.contactPersonEn }}</span>
+              </div>
+            }
+            <div class="modal__contact-item">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <span>{{ detailCarrier.phone || '+966 XX XXX XXXX' }}</span>
+            </div>
+            <div class="modal__contact-item">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              <span>{{ detailCarrier.email || 'info&#64;carrier.sa' }}</span>
+            </div>
+            @if (detailCarrier.licenseNumber) {
+              <div class="modal__contact-item">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 15h0M2 9.5h20"/></svg>
+                <span>{{ detailCarrier.licenseNumber }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn btn--outline" (click)="closeDetails()">{{ t.t('dir.close') }}</button>
+        <button class="btn btn--primary" (click)="sendRequestFromDetails()">{{ t.t('dir.sendToThisCarrier') }}</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Send Request Modal -->
+@if (requestCarrier) {
+  <div class="modal-backdrop" (click)="closeRequestModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      @if (!requestSent) {
+        <div class="modal__header">
+          <h2 class="modal__title">{{ t.t('dir.sendToCarrier') }} — {{ getCarrierName(requestCarrier) }}</h2>
+          <button class="modal__close" (click)="closeRequestModal()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="modal__body">
+          <div class="modal__form">
+            <div class="modal__form-row">
+              <div class="modal__form-group">
+                <label class="modal__label">{{ t.t('dir.shipmentType') }}</label>
+                <select class="modal__select">
+                  <option value="">{{ t.t('dir.selectShipmentType') }}</option>
+                  @for (type of allShipmentTypes; track type.ar) {
+                    <option [value]="type.ar">{{ bl(type) }}</option>
+                  }
+                </select>
+              </div>
+              <div class="modal__form-group">
+                <label class="modal__label">{{ t.t('dir.weight') }}</label>
+                <input type="text" class="modal__input" [placeholder]="t.t('create.exampleWeight')" />
+              </div>
+            </div>
+            <div class="modal__form-group">
+              <label class="modal__label">{{ t.t('dir.description') }}</label>
+              <textarea class="modal__textarea" rows="2" [placeholder]="t.t('dir.descPlaceholder')"></textarea>
+            </div>
+            <div class="modal__form-row">
+              <div class="modal__form-group">
+                <label class="modal__label">{{ t.t('dir.originCity') }}</label>
+                <select class="modal__select">
+                  <option value="">{{ t.t('dir.selectCity') }}</option>
+                  @for (region of allRegions; track region.ar) {
+                    <option [value]="region.ar">{{ bl(region) }}</option>
+                  }
+                </select>
+              </div>
+              <div class="modal__form-group">
+                <label class="modal__label">{{ t.t('dir.destCity') }}</label>
+                <select class="modal__select">
+                  <option value="">{{ t.t('dir.selectCity') }}</option>
+                  @for (region of allRegions; track region.ar) {
+                    <option [value]="region.ar">{{ bl(region) }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+            <div class="modal__form-row">
+              <div class="modal__form-group">
+                <label class="modal__label">{{ t.t('dir.loadDate') }}</label>
+                <input type="date" class="modal__input" />
+              </div>
+              <div class="modal__form-group">
+                <label class="modal__label">{{ t.t('dir.deliveryDate') }}</label>
+                <input type="date" class="modal__input" />
+              </div>
+            </div>
+            <div class="modal__form-group">
+              <label class="modal__label">{{ t.t('dir.notes') }}</label>
+              <textarea class="modal__textarea" rows="2" [placeholder]="t.t('dir.notesPlaceholder')"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal__footer">
+          <button class="btn btn--outline" (click)="closeRequestModal()">{{ t.t('dir.cancel') }}</button>
+          <button class="btn btn--primary" (click)="sendRequest()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            {{ t.t('dir.sendOrder') }}
+          </button>
+        </div>
+      } @else {
+        <!-- Success State -->
+        <div class="modal__success">
+          <div class="modal__success-icon">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <h3 class="modal__success-title">{{ t.t('dir.requestSent') }}</h3>
+          <p class="modal__success-desc">{{ t.t('dir.requestSentDesc') }}</p>
+          <div class="modal__success-actions">
+            <button class="btn btn--primary" (click)="closeRequestModal()">{{ t.t('dir.ok') }}</button>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}

@@ -1,0 +1,149 @@
+<div class="page">
+  <h1 class="page__title">{{ t.t('complaint.title') }}</h1>
+
+  <!-- Stepper -->
+  <div class="stepper">
+    <div class="stepper__step" [class.stepper__step--active]="currentStep === 1" [class.stepper__step--done]="currentStep > 1">
+      <div class="stepper__circle">
+        @if (currentStep > 1) {
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        } @else { 1 }
+      </div>
+      <span class="stepper__label">{{ t.t('complaint.step1') }}</span>
+    </div>
+    <div class="stepper__line" [class.stepper__line--done]="currentStep > 1"></div>
+    <div class="stepper__step" [class.stepper__step--active]="currentStep === 2" [class.stepper__step--done]="currentStep > 2">
+      <div class="stepper__circle">
+        @if (currentStep > 2) {
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        } @else { 2 }
+      </div>
+      <span class="stepper__label">{{ t.t('complaint.step2') }}</span>
+    </div>
+    <div class="stepper__line" [class.stepper__line--done]="currentStep > 2"></div>
+    <div class="stepper__step" [class.stepper__step--active]="currentStep === 3">
+      <div class="stepper__circle">3</div>
+      <span class="stepper__label">{{ t.t('complaint.step3') }}</span>
+    </div>
+  </div>
+
+  <!-- Step 1: Select Request -->
+  @if (currentStep === 1) {
+    <div class="section-card">
+      <div class="section-card__header">
+        <h2 class="section-card__title">{{ t.t('complaint.selectRequest') }}</h2>
+        <p class="section-card__desc">{{ t.t('complaint.selectRequestDesc') }}</p>
+      </div>
+      <div class="section-card__body">
+        <div class="request-list">
+          @for (req of requests; track req.id) {
+            <label class="request-option" [class.request-option--selected]="selectedRequestId === req.id">
+              <input type="radio" name="request" [value]="req.id" [(ngModel)]="selectedRequestId" class="request-option__radio" />
+              <div class="request-option__content">
+                <div class="request-option__top">
+                  <span class="request-option__id">{{ req.id }}</span>
+                  <span class="request-option__date">{{ req.date }}</span>
+                </div>
+                <div class="request-option__route">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                  {{ getRoute(req) }}
+                </div>
+                <div class="request-option__carrier">
+                  {{ t.t('complaint.carrier') }}: {{ getCarrier(req) }}
+                </div>
+              </div>
+              <div class="request-option__check">
+                @if (selectedRequestId === req.id) {
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                }
+              </div>
+            </label>
+          }
+        </div>
+      </div>
+      <div class="section-card__footer">
+        <button class="btn btn--primary" [disabled]="!selectedRequestId" (click)="nextStep()">
+          {{ t.t('complaint.next') }}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- Step 2: Write Complaint -->
+  @if (currentStep === 2 && selectedRequest) {
+    <div class="section-card">
+      <div class="section-card__header">
+        <h2 class="section-card__title">{{ t.t('complaint.writeComplaint') }}</h2>
+        <p class="section-card__desc">{{ t.t('complaint.writeComplaintDesc') }}</p>
+      </div>
+
+      <!-- Selected request summary -->
+      <div class="selected-summary">
+        <span class="selected-summary__id">{{ selectedRequest.id }}</span>
+        <span class="selected-summary__route">{{ getRoute(selectedRequest) }}</span>
+        <span class="selected-summary__carrier">{{ getCarrier(selectedRequest) }}</span>
+      </div>
+
+      <div class="section-card__body">
+        <div class="form-group">
+          <label class="form-label">{{ t.t('complaint.type') }} <span class="form-required">*</span></label>
+          <select class="form-select" [(ngModel)]="complaintType">
+            <option value="" disabled>{{ t.t('complaint.selectType') }}</option>
+            @for (ct of complaintTypes; track ct.key) {
+              <option [value]="ct.key">{{ getComplaintTypeLabel(ct) }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">{{ t.t('complaint.description') }} <span class="form-required">*</span></label>
+          <textarea class="form-textarea" rows="5" [(ngModel)]="complaintDescription" [placeholder]="t.t('complaint.descPlaceholder')"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-checkbox">
+            <input type="checkbox" [(ngModel)]="hasAttachments" />
+            <span class="form-checkbox__box"></span>
+            <span class="form-checkbox__label">{{ t.t('complaint.attachFiles') }}</span>
+          </label>
+          @if (hasAttachments) {
+            <div class="file-upload">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>{{ t.t('complaint.dragFiles') }}</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="section-card__footer section-card__footer--split">
+        <button class="btn btn--outline" (click)="prevStep()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          {{ t.t('complaint.prev') }}
+        </button>
+        <button class="btn btn--danger" [disabled]="!complaintType || !complaintDescription.trim()" (click)="nextStep()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+          {{ t.t('complaint.submit') }}
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- Step 3: Success -->
+  @if (currentStep === 3) {
+    <div class="section-card">
+      <div class="success-state">
+        <div class="success-state__icon">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <h2 class="success-state__title">{{ t.t('complaint.submitted') }}</h2>
+        <p class="success-state__number">{{ t.t('complaint.number') }}: <strong>{{ complaintNumber }}</strong></p>
+        <p class="success-state__desc">{{ t.t('complaint.submittedDesc') }}</p>
+        <div class="success-state__actions">
+          <a class="btn btn--outline" routerLink="/my-requests">{{ t.t('complaint.viewRequests') }}</a>
+          <button class="btn btn--primary" (click)="reset()">{{ t.t('complaint.newComplaint') }}</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

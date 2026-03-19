@@ -1,0 +1,350 @@
+/* ===== Global Design Tokens — Logisti Transport Platform ===== */
+:root {
+  /* Brand Colors */
+  --color-primary: #1B8354;
+  --color-primary-dark: #166A45;
+  --color-primary-light: #e8f5ee;
+  --color-primary-50: #f0faf4;
+
+  /* Neutrals */
+  --color-white: #ffffff;
+  --color-bg: #F2F4F7;
+  --color-bg-alt: #f8f9fb;
+  --color-border: #e4e7ec;
+  --color-border-light: #eaecf0;
+  --color-text-primary: #0C111D;
+  --color-text-secondary: #475467;
+  --color-text-muted: #98a2b3;
+  --color-gray-50: #f9fafb;
+  --color-gray-100: #f2f4f7;
+  --color-gray-200: #eaecf0;
+  --color-gray-300: #d0d5dd;
+  --color-gray-600: #475467;
+  --color-gray-700: #344054;
+  --color-gray-900: #101828;
+
+  /* Status */
+  --color-success: #067647;
+  --color-success-bg: #ECFDF3;
+  --color-error: #D92D20;
+  --color-error-bg: #FEF3F2;
+  --color-warning: #DC6803;
+  --color-warning-bg: #FFFAEB;
+  --color-info: #1570EF;
+  --color-info-bg: #EFF8FF;
+
+  /* Spacing */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-base: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+
+  /* Radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.1);
+  --shadow-md: 0 2px 4px rgba(16, 24, 40, 0.06), 0 4px 8px rgba(16, 24, 40, 0.1);
+
+  /* Typography */
+  --font-family: 'IBM Plex Sans Arabic', Arial, sans-serif;
+  --font-size-xs: 12px;
+  --font-size-sm: 13px;
+  --font-size-base: 14px;
+  --font-size-md: 15px;
+  --font-size-lg: 16px;
+  --font-size-xl: 18px;
+  --font-size-2xl: 20px;
+  --font-size-3xl: 24px;
+  --font-size-4xl: 28px;
+
+  /* Transition */
+  --transition-fast: 0.15s ease-out;
+  --transition-base: 0.2s ease-out;
+}
+
+/* ===== Reset & Base ===== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-family);
+  color: var(--color-text-primary);
+  background: var(--color-bg);
+  line-height: 1.6;
+  direction: rtl;
+  text-align: right;
+  min-height: 100vh;
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--color-primary-dark);
+  }
+}
+
+button {
+  font-family: var(--font-family);
+  cursor: pointer;
+  border: none;
+  outline: none;
+}
+
+input,
+select,
+textarea {
+  font-family: var(--font-family);
+  direction: rtl;
+}
+
+/* ===== Scrollbar ===== */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-gray-300);
+  border-radius: 3px;
+}
+
+/* ===== LTR Overrides (English mode) ===== */
+html[dir="ltr"] {
+
+  body {
+    direction: ltr;
+    text-align: left;
+  }
+
+  /* Flip all directional arrow icons */
+  .sidebar__group-arrow,
+  .breadcrumb svg,
+  .btn svg,
+  .pagination__btn svg,
+  .stepper__line + .stepper__step svg,
+  .route-display__line,
+  .request-card__arrow {
+    transform: scaleX(-1);
+  }
+
+  /* Fix button icon order (icon should be on left in LTR) */
+  .btn {
+    flex-direction: row-reverse;
+  }
+
+  .btn--outline,
+  .btn--ghost {
+    flex-direction: row-reverse;
+  }
+
+  /* Sidebar alignment */
+  .sidebar {
+    border-left: none;
+    border-right: 1px solid var(--color-border);
+  }
+
+  .sidebar__group-arrow {
+    margin-right: 0;
+    margin-left: auto;
+  }
+
+  .sidebar__group-children {
+    padding-right: 0;
+    padding-left: var(--space-lg);
+  }
+
+  .sidebar__child-link {
+    border-right: none;
+    border-left: 2px solid transparent;
+
+    &--active {
+      border-left-color: var(--color-primary);
+    }
+  }
+
+  /* Form elements */
+  .filters__icon {
+    right: auto;
+    left: var(--space-md);
+  }
+
+  .filters__input {
+    padding-right: var(--space-base);
+    padding-left: 40px;
+  }
+
+  .form-select,
+  .filters__select,
+  .modal__select {
+    background-position: right 12px center;
+    padding-left: var(--space-base);
+    padding-right: 28px;
+  }
+
+  /* Table text alignment */
+  table th,
+  table td {
+    text-align: left;
+  }
+
+  /* Breadcrumb arrow */
+  .breadcrumb svg {
+    transform: scaleX(-1);
+  }
+
+  /* Route display */
+  .route-display {
+    direction: ltr;
+  }
+
+  /* Card footer */
+  .card__actions {
+    direction: ltr;
+  }
+
+  /* Modal footer buttons */
+  .modal__footer {
+    direction: ltr;
+  }
+
+  /* Section card footer */
+  .section-card__footer {
+    direction: ltr;
+
+    &--split {
+      flex-direction: row;
+    }
+  }
+
+  /* Checkbox box checkmark flip */
+  .filters__check-box::after,
+  .modal__checkbox-box::after,
+  .form-checkbox__box::after {
+    transform: rotate(45deg);
+  }
+
+  /* Timeline line position */
+  .timeline__line {
+    right: auto;
+    left: calc(var(--space-sm) + 13px);
+  }
+
+  /* Status progress */
+  .status-progress {
+    direction: ltr;
+  }
+
+  /* Stepper */
+  .stepper {
+    direction: ltr;
+  }
+
+  /* Actions grid */
+  .action-card {
+    text-align: left;
+  }
+
+  /* Chat messages */
+  .chat-msg--me {
+    justify-content: flex-end;
+  }
+
+  .chat-msg--carrier {
+    justify-content: flex-start;
+  }
+
+  .chat-msg--me .chat-msg__bubble {
+    border-bottom-right-radius: var(--radius-sm);
+    border-bottom-left-radius: var(--radius-md);
+  }
+
+  .chat-msg--carrier .chat-msg__bubble {
+    border-bottom-left-radius: var(--radius-sm);
+    border-bottom-right-radius: var(--radius-md);
+  }
+
+  /* Pagination */
+  .pagination__btn svg {
+    transform: scaleX(-1);
+  }
+
+  /* Top header */
+  .top-header__nav {
+    direction: ltr;
+  }
+
+  /* Request option check */
+  .request-option__check {
+    order: -1;
+  }
+
+  /* Review items */
+  .review__label,
+  .detail-item__label,
+  .detail-note__label {
+    text-align: left;
+  }
+
+  /* KPI cards */
+  .kpi-row {
+    direction: ltr;
+  }
+
+  /* Accepted carrier */
+  .accepted-carrier__meta {
+    direction: ltr;
+  }
+
+  /* Offer row */
+  .offer-row,
+  .contact-carrier__method {
+    direction: ltr;
+  }
+
+  /* Scrollbar on left */
+  .sidebar {
+    direction: ltr;
+  }
+
+  .sidebar__nav {
+    direction: ltr;
+  }
+
+  .sidebar__link,
+  .sidebar__child-link,
+  .sidebar__group-header {
+    text-align: left;
+  }
+}
+
+/* ===== Shared Partials ===== */
+@import 'styles/buttons';
+@import 'styles/forms';
+@import 'styles/modals';
+@import 'styles/badges';

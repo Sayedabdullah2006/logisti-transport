@@ -1,0 +1,225 @@
+<div class="page">
+  <h1 class="page__title">{{ t.t('create.title') }}</h1>
+
+  <!-- Progress Steps -->
+  <div class="stepper">
+    @for (step of steps; track step.number) {
+      <div
+        class="stepper__item"
+        [class.stepper__item--active]="currentStep === step.number"
+        [class.stepper__item--done]="currentStep > step.number"
+        (click)="goToStep(step.number)"
+      >
+        <div class="stepper__circle">
+          @if (currentStep > step.number) {
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          } @else {
+            {{ step.number }}
+          }
+        </div>
+        <span class="stepper__label">{{ t.t(step.label) }}</span>
+      </div>
+      @if (step.number < 3) {
+        <div class="stepper__line" [class.stepper__line--done]="currentStep > step.number"></div>
+      }
+    }
+  </div>
+
+  <!-- Step 1: Shipment Data -->
+  @if (currentStep === 1) {
+    <section class="section-card">
+      <div class="section-card__header">
+        <h2 class="section-card__title">{{ t.t('create.step1') }}</h2>
+        <p class="section-card__desc">{{ t.t('create.step1Desc') }}</p>
+      </div>
+      <div class="form-grid">
+        <div class="form-group form-group--full">
+          <label class="form-label">{{ t.t('create.shipmentType') }}</label>
+          <select class="form-select" [(ngModel)]="shipmentData.type">
+            @for (type of shipmentTypes; track type.ar) {
+              <option [value]="type.ar">{{ bl(type) }}</option>
+            }
+          </select>
+        </div>
+        <div class="form-group form-group--full">
+          <label class="form-label">{{ t.t('create.shipmentDesc') }}</label>
+          <textarea class="form-textarea" rows="3" [ngModel]="description" (ngModelChange)="t.isArabic() ? shipmentData.descriptionAr = $event : shipmentData.descriptionEn = $event" [placeholder]="t.t('create.shipmentDescPlaceholder')"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">{{ t.t('create.weight') }}</label>
+          <input type="text" class="form-input" [(ngModel)]="shipmentData.weight" [placeholder]="t.t('create.exampleWeight')" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">{{ t.t('create.volume') }}</label>
+          <input type="text" class="form-input" [(ngModel)]="shipmentData.volume" [placeholder]="t.t('create.exampleVolume')" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">{{ t.t('create.units') }}</label>
+          <input type="text" class="form-input" [(ngModel)]="shipmentData.units" [placeholder]="t.t('create.exampleUnits')" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">{{ t.t('create.value') }}</label>
+          <input type="text" class="form-input" [(ngModel)]="shipmentData.value" [placeholder]="t.t('create.valueHint')" />
+        </div>
+        <div class="form-group form-group--full">
+          <label class="form-label">{{ t.t('create.attachments') }}</label>
+          <div class="form-file">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>{{ t.t('create.dragFiles') }} <strong>{{ t.t('create.browse') }}</strong></span>
+            <input type="file" class="form-file__input" multiple />
+          </div>
+        </div>
+      </div>
+      <div class="section-card__footer">
+        <button class="btn btn--primary" (click)="goToStep(2)">
+          {{ t.t('create.nextRoute') }}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+      </div>
+    </section>
+  }
+
+  <!-- Step 2: Route & Timing -->
+  @if (currentStep === 2) {
+    <section class="section-card">
+      <div class="section-card__header">
+        <h2 class="section-card__title">{{ t.t('create.step2') }}</h2>
+        <p class="section-card__desc">{{ t.t('create.step2Desc') }}</p>
+      </div>
+      <div class="form-grid">
+        <div class="form-group form-group--full">
+          <label class="form-label">{{ t.t('create.origin') }}</label>
+          <input type="text" class="form-input" [ngModel]="origin" (ngModelChange)="t.isArabic() ? routeData.originAr = $event : routeData.originEn = $event" [placeholder]="t.t('create.originPlaceholder')" />
+        </div>
+        <div class="form-group form-group--full">
+          <label class="form-label">{{ t.t('create.destination') }}</label>
+          <input type="text" class="form-input" [ngModel]="destination" (ngModelChange)="t.isArabic() ? routeData.destinationAr = $event : routeData.destinationEn = $event" [placeholder]="t.t('create.destPlaceholder')" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">{{ t.t('create.loadDate') }}</label>
+          <input type="date" class="form-input" [(ngModel)]="routeData.loadDate" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">{{ t.t('create.deliveryDate') }}</label>
+          <input type="date" class="form-input" [(ngModel)]="routeData.deliveryDate" />
+        </div>
+        <div class="form-group form-group--full">
+          <label class="form-label">{{ t.t('create.flexibility') }}</label>
+          <select class="form-select" [(ngModel)]="routeData.flexibility">
+            <option value="create.flexNone">{{ t.t('create.flexNone') }}</option>
+            <option value="create.flex1">{{ t.t('create.flex1') }}</option>
+            <option value="create.flex2">{{ t.t('create.flex2') }}</option>
+            <option value="create.flex3">{{ t.t('create.flex3') }}</option>
+          </select>
+        </div>
+      </div>
+      <div class="section-card__footer section-card__footer--split">
+        <button class="btn btn--outline" (click)="goToStep(1)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          {{ t.t('create.prev') }}
+        </button>
+        <button class="btn btn--primary" (click)="goToStep(3)">
+          {{ t.t('create.nextReview') }}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+      </div>
+    </section>
+  }
+
+  <!-- Step 3: Review -->
+  @if (currentStep === 3) {
+    <section class="section-card">
+      <div class="section-card__header">
+        <h2 class="section-card__title">{{ t.t('create.reviewTitle') }}</h2>
+        <p class="section-card__desc">{{ t.t('create.step3Desc') }}</p>
+      </div>
+
+      <div class="review">
+        <div class="review__section">
+          <h3 class="review__heading">{{ t.t('create.shipmentData') }}</h3>
+          <div class="review__grid">
+            <div class="review__item">
+              <span class="review__label">{{ t.t('create.type') }}</span>
+              <span class="review__value">{{ getShipmentTypeDisplay(shipmentData.type) }}</span>
+            </div>
+            <div class="review__item">
+              <span class="review__label">{{ t.t('create.desc') }}</span>
+              <span class="review__value">{{ description }}</span>
+            </div>
+            <div class="review__item">
+              <span class="review__label">{{ t.t('create.weight') }}</span>
+              <span class="review__value">{{ shipmentData.weight }} {{ t.t('create.kg') }}</span>
+            </div>
+            <div class="review__item">
+              <span class="review__label">{{ t.t('create.volume') }}</span>
+              <span class="review__value">{{ shipmentData.volume }} {{ t.t('create.m3') }}</span>
+            </div>
+            <div class="review__item">
+              <span class="review__label">{{ t.t('create.units') }}</span>
+              <span class="review__value">{{ shipmentData.units }} {{ t.t('create.box') }}</span>
+            </div>
+            <div class="review__item">
+              <span class="review__label">{{ t.t('create.value') }}</span>
+              <span class="review__value">{{ shipmentData.value }} {{ t.t('create.sar') }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="review__section">
+          <h3 class="review__heading">{{ t.t('create.routeData') }}</h3>
+          <div class="review__grid">
+            <div class="review__item review__item--full">
+              <span class="review__label">{{ t.t('create.from') }}</span>
+              <span class="review__value">{{ origin }}</span>
+            </div>
+            <div class="review__item review__item--full">
+              <span class="review__label">{{ t.t('create.to') }}</span>
+              <span class="review__value">{{ destination }}</span>
+            </div>
+            <div class="review__item">
+              <span class="review__label">{{ t.t('create.loadDate') }}</span>
+              <span class="review__value">{{ routeData.loadDate }}</span>
+            </div>
+            <div class="review__item">
+              <span class="review__label">{{ t.t('create.deliveryDate') }}</span>
+              <span class="review__value">{{ routeData.deliveryDate }}</span>
+            </div>
+            <div class="review__item">
+              <span class="review__label">{{ t.t('create.flexibility') }}</span>
+              <span class="review__value">{{ t.t(routeData.flexibility) }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card__footer section-card__footer--split">
+        <button class="btn btn--outline" (click)="goToStep(2)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          {{ t.t('create.prev') }}
+        </button>
+        <button class="btn btn--primary btn--lg" (click)="publishRequest()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+          {{ t.t('create.publish') }}
+        </button>
+      </div>
+    </section>
+  }
+
+  <!-- Success State -->
+  @if (published) {
+    <section class="section-card">
+      <div class="success-state">
+        <div class="success-state__icon">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <h2 class="success-state__title">{{ t.t('create.published') }}</h2>
+        <p class="success-state__number">{{ t.t('create.requestNumber') }}: <strong>{{ requestNumber }}</strong></p>
+        <p class="success-state__desc">{{ t.t('create.publishedDesc') }}</p>
+        <div class="success-state__actions">
+          <a class="btn btn--outline" routerLink="/my-requests">{{ t.t('create.viewMyRequests') }}</a>
+          <button class="btn btn--primary" (click)="resetForm()">{{ t.t('create.newRequest') }}</button>
+        </div>
+      </div>
+    </section>
+  }
+</div>

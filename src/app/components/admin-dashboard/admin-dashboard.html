@@ -1,0 +1,655 @@
+<div class="admin-dashboard">
+  <!-- Page Header -->
+  <header class="page-header">
+    <h1 class="page-header__title">{{ t.t('admin.title') }}</h1>
+    <p class="page-header__subtitle">{{ t.t('admin.subtitle') }}</p>
+  </header>
+
+  <!-- KPI Cards -->
+  <div class="kpi-row">
+    @for (kpi of kpis; track kpi.label) {
+      <div class="kpi-card">
+        <div class="kpi-card__icon-wrap" [ngClass]="'kpi-card__icon-wrap--' + kpi.icon">
+          @switch (kpi.icon) {
+            @case ('users') {
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            }
+            @case ('truck') {
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+            }
+            @case ('package') {
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            }
+            @case ('alert') {
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            }
+          }
+        </div>
+        <div class="kpi-card__content">
+          <span class="kpi-card__value">{{ kpi.value | number }}</span>
+          <span class="kpi-card__label">{{ t.t(kpi.label) }}</span>
+        </div>
+        @if (kpi.trend) {
+          <span class="kpi-card__trend" [class.kpi-card__trend--up]="kpi.trend.startsWith('+')" [class.kpi-card__trend--down]="kpi.trend.startsWith('-')">{{ kpi.trend }}</span>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- Main Tabs -->
+  <div class="tabs">
+    <button class="tabs__btn" [class.tabs__btn--active]="activeTab === 'carriers'" (click)="setTab('carriers')">{{ t.t('admin.carriersTab') }}</button>
+    <button class="tabs__btn" [class.tabs__btn--active]="activeTab === 'orders'" (click)="setTab('orders')">{{ t.t('admin.ordersTab') }}</button>
+    <button class="tabs__btn" [class.tabs__btn--active]="activeTab === 'complaints'" (click)="setTab('complaints')">{{ t.t('admin.complaintsTab') }}</button>
+    <button class="tabs__btn" [class.tabs__btn--active]="activeTab === 'content'" (click)="setTab('content')">{{ t.t('admin.contentTab') }}</button>
+  </div>
+
+  <!-- CARRIERS TAB -->
+  @if (activeTab === 'carriers') {
+    <div class="tab-panel">
+      <!-- Add Carrier Button -->
+      <div class="carrier-actions-bar">
+        <button class="btn btn--primary-sm" (click)="openAddCarrierModal()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          {{ t.t('admin.addCarrier') }}
+        </button>
+      </div>
+      <div class="sub-tabs">
+        <button class="sub-tabs__btn" [class.sub-tabs__btn--active]="activeCarrierSubTab === 'pending'" (click)="setCarrierSubTab('pending')">
+          {{ t.t('admin.pending') }}
+          <span class="sub-tabs__count">{{ pendingCarriers.length }}</span>
+        </button>
+        <button class="sub-tabs__btn" [class.sub-tabs__btn--active]="activeCarrierSubTab === 'active'" (click)="setCarrierSubTab('active')">
+          {{ t.t('admin.activeCarriers') }}
+          <span class="sub-tabs__count">{{ activeCarriers.length }}</span>
+        </button>
+        <button class="sub-tabs__btn" [class.sub-tabs__btn--active]="activeCarrierSubTab === 'suspended'" (click)="setCarrierSubTab('suspended')">
+          {{ t.t('admin.suspended') }}
+          <span class="sub-tabs__count">{{ suspendedCarriers.length }}</span>
+        </button>
+      </div>
+
+      @if (activeCarrierSubTab === 'pending') {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>{{ t.t('admin.companyName') }}</th>
+                <th>{{ t.t('admin.regDate') }}</th>
+                <th>{{ t.t('admin.documents') }}</th>
+                <th>{{ t.t('admin.actions') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (carrier of pendingCarriers; track carrier.id) {
+                <tr>
+                  <td class="data-table__name">{{ t.isArabic() ? carrier.name : carrier.nameEn }}</td>
+                  <td>{{ carrier.registrationDate }}</td>
+                  <td>
+                    <span class="docs-badge" [class.docs-badge--complete]="carrier.documentsVerified === carrier.documentsCount" [class.docs-badge--partial]="carrier.documentsVerified !== carrier.documentsCount">
+                      {{ carrier.documentsVerified }}/{{ carrier.documentsCount }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="data-table__actions">
+                      <button class="btn btn--success-sm" (click)="approveCarrier(carrier.id)">{{ t.t('admin.approve') }}</button>
+                      <button class="btn btn--error-sm" (click)="openRejectModal(carrier.id)">{{ t.t('admin.reject') }}</button>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="4" class="data-table__empty">{{ t.t('admin.noPending') }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (activeCarrierSubTab === 'active') {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>{{ t.t('admin.companyName') }}</th>
+                <th>{{ t.t('admin.licenseNumber') }}</th>
+                <th>{{ t.t('admin.ratingCol') }}</th>
+                <th>{{ t.t('admin.ordersCount') }}</th>
+                <th>{{ t.t('admin.badge') }}</th>
+                <th>{{ t.t('admin.actions') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (carrier of activeCarriers; track carrier.id) {
+                <tr>
+                  <td class="data-table__name">{{ t.isArabic() ? carrier.name : carrier.nameEn }}</td>
+                  <td><span class="license-code">{{ carrier.license }}</span></td>
+                  <td><span class="rating">{{ carrier.rating }}</span></td>
+                  <td>{{ carrier.ordersCount }}</td>
+                  <td>
+                    <button class="carrier-badge" [ngClass]="getBadgeClass(carrier.badge)" (click)="cycleBadge(carrier)">{{ translateStatus(carrier.badge) }}</button>
+                  </td>
+                  <td>
+                    <div class="data-table__actions">
+                      <button class="btn btn--outline-sm" (click)="openEditCarrier(carrier)">{{ t.t('admin.editCarrier') }}</button>
+                      <button class="btn btn--error-sm" (click)="openSuspendModal(carrier.id)">{{ t.t('admin.suspend') }}</button>
+                      <button class="btn btn--error-sm" (click)="deleteCarrier(carrier.id)">{{ t.t('admin.deleteCarrier') }}</button>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6" class="data-table__empty">{{ t.t('admin.noActive') }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (activeCarrierSubTab === 'suspended') {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>{{ t.t('admin.companyName') }}</th>
+                <th>{{ t.t('admin.suspendReason') }}</th>
+                <th>{{ t.t('admin.suspendDate') }}</th>
+                <th>{{ t.t('admin.actions') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (carrier of suspendedCarriers; track carrier.id) {
+                <tr>
+                  <td class="data-table__name">{{ t.isArabic() ? carrier.name : carrier.nameEn }}</td>
+                  <td>{{ t.isArabic() ? carrier.reason : carrier.reasonEn }}</td>
+                  <td>{{ carrier.suspensionDate }}</td>
+                  <td>
+                    <div class="data-table__actions">
+                      <button class="btn btn--success-sm" (click)="reactivateCarrier(carrier.id)">{{ t.t('admin.reactivate') }}</button>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="4" class="data-table__empty">{{ t.t('admin.noSuspended') }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ORDERS TAB -->
+  @if (activeTab === 'orders') {
+    <div class="tab-panel">
+      <div class="stats-bar">
+        <div class="stats-bar__item">
+          <span class="stats-bar__value">{{ orderStats.total }}</span>
+          <span class="stats-bar__label">{{ t.t('admin.totalOrders') }}</span>
+        </div>
+        <div class="stats-bar__item stats-bar__item--success">
+          <span class="stats-bar__value">{{ orderStats.completed }}</span>
+          <span class="stats-bar__label">{{ t.t('admin.completedOrders') }}</span>
+        </div>
+        <div class="stats-bar__item stats-bar__item--error">
+          <span class="stats-bar__value">{{ orderStats.cancelled }}</span>
+          <span class="stats-bar__label">{{ t.t('admin.cancelledOrders') }}</span>
+        </div>
+        <div class="stats-bar__item stats-bar__item--warning">
+          <span class="stats-bar__value">{{ orderStats.inProgress }}</span>
+          <span class="stats-bar__label">{{ t.t('admin.inProgressOrders') }}</span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>{{ t.t('admin.orderId') }}</th>
+              <th>{{ t.t('admin.sender') }}</th>
+              <th>{{ t.t('admin.carrier') }}</th>
+              <th>{{ t.t('admin.route') }}</th>
+              <th>{{ t.t('admin.statusCol') }}</th>
+              <th>{{ t.t('admin.dateCol') }}</th>
+              <th>{{ t.t('admin.amount') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (order of orders; track order.id) {
+              <tr>
+                <td><span class="order-id">{{ order.id }}</span></td>
+                <td>{{ t.isArabic() ? order.shipper : order.shipperEn }}</td>
+                <td class="data-table__name">{{ t.isArabic() ? order.carrier : order.carrierEn }}</td>
+                <td class="data-table__route">{{ t.isArabic() ? order.route : order.routeEn }}</td>
+                <td><span class="badge" [ngClass]="getStatusClass(order.status)">{{ translateStatus(order.status) }}</span></td>
+                <td>{{ order.date }}</td>
+                <td class="data-table__amount">{{ order.amount | number }} {{ t.t('create.sar') }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="kpi-boxes">
+        <div class="kpi-box">
+          <span class="kpi-box__label">{{ t.t('admin.avgResponseTime') }}</span>
+          <span class="kpi-box__value">{{ t.isArabic() ? avgResponseTime : avgResponseTimeEn }}</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-box__label">{{ t.t('admin.avgDeliveryTime') }}</span>
+          <span class="kpi-box__value">{{ t.isArabic() ? avgDeliveryTime : avgDeliveryTimeEn }}</span>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- COMPLAINTS TAB -->
+  @if (activeTab === 'complaints') {
+    <div class="tab-panel">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>{{ t.t('admin.complaintId') }}</th>
+              <th>{{ t.t('admin.complainant') }}</th>
+              <th>{{ t.t('admin.defendant') }}</th>
+              <th>{{ t.t('admin.orderId') }}</th>
+              <th>{{ t.t('admin.type') }}</th>
+              <th>{{ t.t('admin.statusCol') }}</th>
+              <th>{{ t.t('admin.dateCol') }}</th>
+              <th>{{ t.t('admin.actions') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (complaint of complaints; track complaint.id) {
+              <tr>
+                <td><span class="order-id">{{ complaint.id }}</span></td>
+                <td>{{ t.isArabic() ? complaint.complainant : complaint.complainantEn }}</td>
+                <td class="data-table__name">{{ t.isArabic() ? complaint.defendant : complaint.defendantEn }}</td>
+                <td><span class="order-id">{{ complaint.orderId }}</span></td>
+                <td>{{ translateStatus(complaint.type) }}</td>
+                <td><span class="badge" [ngClass]="getStatusClass(complaint.status)">{{ translateStatus(complaint.status) }}</span></td>
+                <td>{{ complaint.date }}</td>
+                <td>
+                  <div class="data-table__actions">
+                    <button class="btn btn--outline-sm" (click)="openComplaintDetail(complaint)">{{ t.t('admin.details') }}</button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" class="data-table__empty">{{ t.t('admin.noComplaints') }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- CONTENT TAB -->
+  @if (activeTab === 'content') {
+    <div class="tab-panel">
+      <div class="content-section">
+        <div class="content-section__header">
+          <h3 class="content-section__title">{{ t.t('admin.transportTypes') }}</h3>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>{{ t.t('admin.icon') }}</th>
+                <th>{{ t.t('admin.name') }}</th>
+                <th>{{ t.t('admin.statusToggle') }}</th>
+                <th>{{ t.t('admin.actions') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (cat of transportCategories; track cat.id) {
+                <tr>
+                  <td class="data-table__icon">{{ cat.icon }}</td>
+                  <td class="data-table__name">{{ t.isArabic() ? cat.name : cat.nameEn }}</td>
+                  <td>
+                    <button class="toggle" [class.toggle--active]="cat.active" (click)="toggleCategory(cat)">
+                      <span class="toggle__knob"></span>
+                    </button>
+                  </td>
+                  <td>
+                    <div class="data-table__actions">
+                      <button class="btn btn--error-sm" (click)="deleteCategory(cat.id)">{{ t.t('admin.delete') }}</button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="content-section">
+        <div class="content-section__header">
+          <h3 class="content-section__title">{{ t.t('admin.servedRegions') }}</h3>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>{{ t.t('admin.regionName') }}</th>
+                <th>{{ t.t('admin.statusToggle') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (region of regions; track region.id) {
+                <tr>
+                  <td class="data-table__name">{{ t.isArabic() ? region.name : region.nameEn }}</td>
+                  <td>
+                    <button class="toggle" [class.toggle--active]="region.active" (click)="toggleRegion(region)">
+                      <span class="toggle__knob"></span>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- REJECT MODAL -->
+  @if (showRejectModal) {
+    <div class="modal-overlay" (click)="closeModals()">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal__header">
+          <h3 class="modal__title">{{ t.t('admin.rejectTitle') }}</h3>
+          <button class="modal__close" (click)="closeModals()">&times;</button>
+        </div>
+        <div class="modal__body">
+          <label class="modal__label">{{ t.t('admin.rejectReason') }}</label>
+          <textarea class="modal__textarea" rows="4" [(ngModel)]="rejectNotes" [placeholder]="t.t('admin.rejectPlaceholder')"></textarea>
+        </div>
+        <div class="modal__footer">
+          <button class="btn btn--error" (click)="confirmReject()">{{ t.t('admin.confirmReject') }}</button>
+          <button class="btn btn--ghost" (click)="closeModals()">{{ t.t('carrier.cancel') }}</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- SUSPEND MODAL -->
+  @if (showSuspendModal) {
+    <div class="modal-overlay" (click)="closeModals()">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal__header">
+          <h3 class="modal__title">{{ t.t('admin.suspendTitle') }}</h3>
+          <button class="modal__close" (click)="closeModals()">&times;</button>
+        </div>
+        <div class="modal__body">
+          <label class="modal__label">{{ t.t('admin.suspendReasonLabel') }}</label>
+          <textarea class="modal__textarea" rows="4" [(ngModel)]="suspendNotes" [placeholder]="t.t('admin.suspendPlaceholder')"></textarea>
+        </div>
+        <div class="modal__footer">
+          <button class="btn btn--error" (click)="confirmSuspend()">{{ t.t('admin.confirmSuspend') }}</button>
+          <button class="btn btn--ghost" (click)="closeModals()">{{ t.t('carrier.cancel') }}</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ADD CARRIER MODAL -->
+  @if (showAddCarrierModal) {
+    <div class="modal-overlay" (click)="closeModals()">
+      <div class="modal modal--xl" (click)="$event.stopPropagation()">
+        <div class="modal__header">
+          <h3 class="modal__title">{{ t.t('admin.addCarrier') }}</h3>
+          <button class="modal__close" (click)="closeModals()">&times;</button>
+        </div>
+        <div class="modal__body modal__body--scroll">
+          <!-- Section 1: Basic Info -->
+          <div class="form-section">
+            <h4 class="form-section__title">{{ t.t('admin.carrierName') }}</h4>
+            <div class="form-grid form-grid--2col">
+              <div class="form-field">
+                <label class="form-field__label">{{ t.t('admin.carrierName') }}</label>
+                <input type="text" class="form-field__input" [(ngModel)]="newCarrier.name" [placeholder]="t.t('admin.carrierName')" />
+              </div>
+              <div class="form-field">
+                <label class="form-field__label">{{ t.t('admin.carrierNameEn') }}</label>
+                <input type="text" class="form-field__input" [(ngModel)]="newCarrier.nameEn" [placeholder]="t.t('admin.carrierNameEn')" dir="ltr" />
+              </div>
+            </div>
+            <div class="form-grid form-grid--3col">
+              <div class="form-field">
+                <label class="form-field__label">{{ t.t('admin.licenseNo') }}</label>
+                <input type="text" class="form-field__input" [(ngModel)]="newCarrier.licenseNumber" [placeholder]="t.t('admin.licenseNo')" />
+              </div>
+              <div class="form-field">
+                <label class="form-field__label">{{ t.t('admin.contactPerson') }}</label>
+                <input type="text" class="form-field__input" [(ngModel)]="newCarrier.contactPerson" [placeholder]="t.t('admin.contactPerson')" />
+              </div>
+              <div class="form-field">
+                <label class="form-field__label">{{ t.t('admin.contactPersonEn') }}</label>
+                <input type="text" class="form-field__input" [(ngModel)]="newCarrier.contactPersonEn" [placeholder]="t.t('admin.contactPersonEn')" dir="ltr" />
+              </div>
+            </div>
+            <div class="form-grid form-grid--3col">
+              <div class="form-field">
+                <label class="form-field__label">{{ t.t('admin.phone') }}</label>
+                <input type="tel" class="form-field__input" [(ngModel)]="newCarrier.phone" [placeholder]="t.t('admin.phone')" dir="ltr" />
+              </div>
+              <div class="form-field">
+                <label class="form-field__label">{{ t.t('admin.email') }}</label>
+                <input type="email" class="form-field__input" [(ngModel)]="newCarrier.email" [placeholder]="t.t('admin.email')" dir="ltr" />
+              </div>
+              <div class="form-field">
+                <label class="form-field__label">{{ t.t('admin.truckCount') }}</label>
+                <input type="number" class="form-field__input" [(ngModel)]="newCarrier.truckCount" min="0" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Regions -->
+          <div class="form-section">
+            <h4 class="form-section__title">{{ t.t('admin.selectRegions') }}</h4>
+            <div class="chip-group">
+              @for (region of allRegions; track region.ar) {
+                <button class="chip" [class.chip--selected]="isRegionSelected(region)" (click)="toggleRegionSelection(region)">
+                  {{ bl(region) }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- Section 3: Transport Types -->
+          <div class="form-section">
+            <h4 class="form-section__title">{{ t.t('admin.selectTypes') }}</h4>
+            <div class="chip-group">
+              @for (type of allTransportTypes; track type.ar) {
+                <button class="chip" [class.chip--selected]="isTransportTypeSelected(type)" (click)="toggleTransportTypeSelection(type)">
+                  {{ bl(type) }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- Section 4: Options -->
+          <div class="form-section">
+            <div class="toggle-row">
+              <span class="toggle-row__label">{{ t.t('admin.acceptsOnline') }}</span>
+              <button class="toggle" [class.toggle--active]="newCarrier.acceptsOnline" (click)="newCarrier.acceptsOnline = !newCarrier.acceptsOnline">
+                <span class="toggle__knob"></span>
+              </button>
+            </div>
+            <div class="toggle-row">
+              <span class="toggle-row__label">{{ t.t('admin.supportsTracking') }}</span>
+              <button class="toggle" [class.toggle--active]="newCarrier.supportsTracking" (click)="newCarrier.supportsTracking = !newCarrier.supportsTracking">
+                <span class="toggle__knob"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="modal__footer">
+          <button class="btn btn--success" (click)="saveCarrier()">{{ t.t('admin.saveCarrier') }}</button>
+          <button class="btn btn--ghost" (click)="closeModals()">{{ t.t('carrier.cancel') }}</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- EDIT CARRIER MODAL -->
+  @if (showEditCarrierModal) {
+    <div class="modal-overlay" (click)="closeModals()">
+      <div class="modal modal--xl" (click)="$event.stopPropagation()">
+        <div class="modal__header">
+          <h3 class="modal__title">{{ t.t('admin.editCarrier') }}</h3>
+          <button class="modal__close" (click)="closeModals()">&times;</button>
+        </div>
+        <div class="modal__body modal__body--scroll">
+          <!-- Section 1: Basic Info -->
+          <div class="form-section">
+            <h4 class="form-section__title">{{ t.t('admin.carrierName') }}</h4>
+            <div class="form-grid form-grid--2col">
+              <div class="form-field">
+                <label class="form-field__label">{{ t.t('admin.carrierName') }}</label>
+                <input type="text" class="form-field__input" [(ngModel)]="newCarrier.name" [placeholder]="t.t('admin.carrierName')" />
+              </div>
+              <div class="form-field">
+                <label class="form-field__label">{{ t.t('admin.carrierNameEn') }}</label>
+                <input type="text" class="form-field__input" [(ngModel)]="newCarrier.nameEn" [placeholder]="t.t('admin.carrierNameEn')" dir="ltr" />
+              </div>
+            </div>
+            <div class="form-grid form-grid--3col">
+              <div class="form-field">
+                <label class="form-field__label">{{ t.t('admin.licenseNo') }}</label>
+                <input type="text" class="form-field__input" [(ngModel)]="newCarrier.licenseNumber" [placeholder]="t.t('admin.licenseNo')" />
+              </div>
+              <div class="form-field">
+                <label class="form-field__label">{{ t.t('admin.contactPerson') }}</label>
+                <input type="text" class="form-field__input" [(ngModel)]="newCarrier.contactPerson" [placeholder]="t.t('admin.contactPerson')" />
+              </div>
+              <div class="form-field">
+                <label class="form-field__label">{{ t.t('admin.contactPersonEn') }}</label>
+                <input type="text" class="form-field__input" [(ngModel)]="newCarrier.contactPersonEn" [placeholder]="t.t('admin.contactPersonEn')" dir="ltr" />
+              </div>
+            </div>
+            <div class="form-grid form-grid--3col">
+              <div class="form-field">
+                <label class="form-field__label">{{ t.t('admin.phone') }}</label>
+                <input type="tel" class="form-field__input" [(ngModel)]="newCarrier.phone" [placeholder]="t.t('admin.phone')" dir="ltr" />
+              </div>
+              <div class="form-field">
+                <label class="form-field__label">{{ t.t('admin.email') }}</label>
+                <input type="email" class="form-field__input" [(ngModel)]="newCarrier.email" [placeholder]="t.t('admin.email')" dir="ltr" />
+              </div>
+              <div class="form-field">
+                <label class="form-field__label">{{ t.t('admin.truckCount') }}</label>
+                <input type="number" class="form-field__input" [(ngModel)]="newCarrier.truckCount" min="0" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Regions -->
+          <div class="form-section">
+            <h4 class="form-section__title">{{ t.t('admin.selectRegions') }}</h4>
+            <div class="chip-group">
+              @for (region of allRegions; track region.ar) {
+                <button class="chip" [class.chip--selected]="isRegionSelected(region)" (click)="toggleRegionSelection(region)">
+                  {{ bl(region) }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- Section 3: Transport Types -->
+          <div class="form-section">
+            <h4 class="form-section__title">{{ t.t('admin.selectTypes') }}</h4>
+            <div class="chip-group">
+              @for (type of allTransportTypes; track type.ar) {
+                <button class="chip" [class.chip--selected]="isTransportTypeSelected(type)" (click)="toggleTransportTypeSelection(type)">
+                  {{ bl(type) }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- Section 4: Options -->
+          <div class="form-section">
+            <div class="toggle-row">
+              <span class="toggle-row__label">{{ t.t('admin.acceptsOnline') }}</span>
+              <button class="toggle" [class.toggle--active]="newCarrier.acceptsOnline" (click)="newCarrier.acceptsOnline = !newCarrier.acceptsOnline">
+                <span class="toggle__knob"></span>
+              </button>
+            </div>
+            <div class="toggle-row">
+              <span class="toggle-row__label">{{ t.t('admin.supportsTracking') }}</span>
+              <button class="toggle" [class.toggle--active]="newCarrier.supportsTracking" (click)="newCarrier.supportsTracking = !newCarrier.supportsTracking">
+                <span class="toggle__knob"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="modal__footer">
+          <button class="btn btn--success" (click)="updateCarrier()">{{ t.t('admin.saveCarrier') }}</button>
+          <button class="btn btn--ghost" (click)="closeModals()">{{ t.t('carrier.cancel') }}</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- COMPLAINT DETAIL MODAL -->
+  @if (showComplaintModal && selectedComplaint) {
+    <div class="modal-overlay" (click)="closeModals()">
+      <div class="modal modal--lg" (click)="$event.stopPropagation()">
+        <div class="modal__header">
+          <h3 class="modal__title">{{ t.t('admin.complaintDetails') }} {{ selectedComplaint.id }}</h3>
+          <button class="modal__close" (click)="closeModals()">&times;</button>
+        </div>
+        <div class="modal__body">
+          <div class="complaint-detail">
+            <div class="complaint-detail__row">
+              <span class="complaint-detail__label">{{ t.t('admin.complainant') }}</span>
+              <span class="complaint-detail__value">{{ t.isArabic() ? selectedComplaint.complainant : selectedComplaint.complainantEn }}</span>
+            </div>
+            <div class="complaint-detail__row">
+              <span class="complaint-detail__label">{{ t.t('admin.defendant') }}</span>
+              <span class="complaint-detail__value">{{ t.isArabic() ? selectedComplaint.defendant : selectedComplaint.defendantEn }}</span>
+            </div>
+            <div class="complaint-detail__row">
+              <span class="complaint-detail__label">{{ t.t('admin.orderId') }}</span>
+              <span class="complaint-detail__value"><span class="order-id">{{ selectedComplaint.orderId }}</span></span>
+            </div>
+            <div class="complaint-detail__row">
+              <span class="complaint-detail__label">{{ t.t('admin.type') }}</span>
+              <span class="complaint-detail__value">{{ translateStatus(selectedComplaint.type) }}</span>
+            </div>
+            <div class="complaint-detail__row">
+              <span class="complaint-detail__label">{{ t.t('admin.statusCol') }}</span>
+              <span class="complaint-detail__value"><span class="badge" [ngClass]="getStatusClass(selectedComplaint.status)">{{ translateStatus(selectedComplaint.status) }}</span></span>
+            </div>
+            @if (selectedComplaint.details) {
+              <div class="complaint-detail__desc">
+                <span class="complaint-detail__label">{{ t.t('admin.details') }}</span>
+                <p class="complaint-detail__text">{{ t.isArabic() ? selectedComplaint.details : selectedComplaint.detailsEn }}</p>
+              </div>
+            }
+          </div>
+        </div>
+        @if (selectedComplaint.status !== 'تم الحل') {
+          <div class="modal__footer">
+            <button class="btn btn--success" (click)="resolveComplaint(true)">{{ t.t('admin.acceptComplaint') }}</button>
+            <button class="btn btn--error" (click)="resolveComplaint(false)">{{ t.t('admin.rejectComplaint') }}</button>
+            <button class="btn btn--ghost" (click)="closeModals()">{{ t.t('dir.close') }}</button>
+          </div>
+        } @else {
+          <div class="modal__footer">
+            <button class="btn btn--ghost" (click)="closeModals()">{{ t.t('dir.close') }}</button>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

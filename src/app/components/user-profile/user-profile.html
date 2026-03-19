@@ -1,0 +1,334 @@
+<div class="profile-page">
+
+  <!-- Profile Header -->
+  <div class="profile-header">
+    <div class="profile-header__inner">
+      <div class="profile-avatar">
+        <span class="profile-avatar__initial">{{ userInitial }}</span>
+      </div>
+      <div class="profile-header__info">
+        <h1 class="profile-header__name">{{ profile.contactPerson }}</h1>
+        <p class="profile-header__company">{{ profile.companyName }}</p>
+        <div class="profile-header__badges">
+          <span class="badge badge--role">{{ roleLabel }}</span>
+          <span class="badge" [class.badge--active]="accountStatus === 'active'" [class.badge--suspended]="accountStatus === 'suspended'">
+            {{ statusLabel }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="profile-content">
+
+    <!-- Sidebar Tabs -->
+    <aside class="profile-sidebar">
+      <nav class="profile-nav">
+        @for (tab of visibleTabs; track tab.key) {
+          <button
+            class="profile-nav__item"
+            [class.profile-nav__item--active]="activeTab === tab.key"
+            (click)="setTab(tab.key)">
+            <!-- icons -->
+            @if (tab.icon === 'user') {
+              <svg class="profile-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+            }
+            @if (tab.icon === 'file') {
+              <svg class="profile-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+              </svg>
+            }
+            @if (tab.icon === 'bell') {
+              <svg class="profile-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+            }
+            @if (tab.icon === 'truck') {
+              <svg class="profile-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="1" y="3" width="15" height="13"/>
+                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+                <circle cx="5.5" cy="18.5" r="2.5"/>
+                <circle cx="18.5" cy="18.5" r="2.5"/>
+              </svg>
+            }
+            <span>{{ tab.label }}</span>
+          </button>
+        }
+      </nav>
+    </aside>
+
+    <!-- Tab Panels -->
+    <main class="profile-panel">
+
+      <!-- Basic Info Tab -->
+      @if (activeTab === 'basic') {
+        <div class="panel-section">
+          <div class="panel-section__header">
+            <h2 class="panel-section__title">معلومات أساسية</h2>
+            @if (!editMode) {
+              <button class="btn btn--outline" (click)="enableEdit()">تعديل</button>
+            }
+          </div>
+
+          @if (saveSuccess) {
+            <div class="alert alert--success">
+              <svg class="alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                <polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+              <span>تم حفظ البيانات بنجاح</span>
+            </div>
+          }
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">اسم الشركة</label>
+              @if (editMode) {
+                <input class="form-input" [(ngModel)]="profile.companyName" />
+              } @else {
+                <p class="form-value">{{ profile.companyName }}</p>
+              }
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">الشخص المسؤول</label>
+              @if (editMode) {
+                <input class="form-input" [(ngModel)]="profile.contactPerson" />
+              } @else {
+                <p class="form-value">{{ profile.contactPerson }}</p>
+              }
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">رقم الهاتف</label>
+              @if (editMode) {
+                <input class="form-input" [(ngModel)]="profile.phone" dir="ltr" />
+              } @else {
+                <p class="form-value" dir="ltr" style="text-align: right">{{ profile.phone }}</p>
+              }
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">البريد الإلكتروني</label>
+              @if (editMode) {
+                <input class="form-input" [(ngModel)]="profile.email" type="email" dir="ltr" />
+              } @else {
+                <p class="form-value" dir="ltr" style="text-align: right">{{ profile.email }}</p>
+              }
+            </div>
+
+            <div class="form-group form-group--full">
+              <label class="form-label">العنوان</label>
+              @if (editMode) {
+                <input class="form-input" [(ngModel)]="profile.address" />
+              } @else {
+                <p class="form-value">{{ profile.address }}</p>
+              }
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">رقم الطوارئ</label>
+              @if (editMode) {
+                <input class="form-input" [(ngModel)]="profile.emergencyContact" dir="ltr" />
+              } @else {
+                <p class="form-value" dir="ltr" style="text-align: right">{{ profile.emergencyContact }}</p>
+              }
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">السجل التجاري</label>
+              @if (editMode) {
+                <input class="form-input" [(ngModel)]="profile.commercialRegistration" dir="ltr" />
+              } @else {
+                <p class="form-value" dir="ltr" style="text-align: right">{{ profile.commercialRegistration }}</p>
+              }
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">الرقم الضريبي</label>
+              @if (editMode) {
+                <input class="form-input" [(ngModel)]="profile.taxNumber" dir="ltr" />
+              } @else {
+                <p class="form-value" dir="ltr" style="text-align: right">{{ profile.taxNumber }}</p>
+              }
+            </div>
+          </div>
+
+          @if (editMode) {
+            <div class="form-actions">
+              <button class="btn btn--primary" (click)="saveProfile()">حفظ التعديلات</button>
+              <button class="btn btn--ghost" (click)="cancelEdit()">إلغاء</button>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Documents Tab -->
+      @if (activeTab === 'documents') {
+        <div class="panel-section">
+          <div class="panel-section__header">
+            <h2 class="panel-section__title">المستندات</h2>
+          </div>
+
+          <div class="documents-list">
+            @for (doc of documents; track doc.id) {
+              <div class="document-card">
+                <div class="document-card__icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                  </svg>
+                </div>
+                <div class="document-card__info">
+                  <h3 class="document-card__name">{{ doc.name }}</h3>
+                  <p class="document-card__meta">{{ doc.type }} &middot; {{ doc.uploadDate }}</p>
+                </div>
+                <span
+                  class="badge"
+                  [class.badge--approved]="doc.status === 'approved'"
+                  [class.badge--pending]="doc.status === 'pending'"
+                  [class.badge--rejected]="doc.status === 'rejected'">
+                  {{ doc.statusLabel }}
+                </span>
+              </div>
+            }
+          </div>
+
+          <!-- Upload Drop Zone -->
+          <div
+            class="drop-zone"
+            [class.drop-zone--active]="dragOver"
+            (dragover)="onDragOver($event)"
+            (dragleave)="onDragLeave()"
+            (drop)="onDrop($event)">
+            <svg class="drop-zone__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <p class="drop-zone__text">اسحب الملفات هنا أو</p>
+            <button class="btn btn--outline btn--sm" (click)="uploadDocument()">اختر ملفًا</button>
+            <p class="drop-zone__hint">PDF, JPG, PNG — الحد الأقصى 10 ميجابايت</p>
+          </div>
+        </div>
+      }
+
+      <!-- Notifications Tab -->
+      @if (activeTab === 'notifications') {
+        <div class="panel-section">
+          <div class="panel-section__header">
+            <h2 class="panel-section__title">إعدادات الإشعارات</h2>
+          </div>
+
+          <div class="settings-group">
+            <h3 class="settings-group__title">قنوات الإشعارات</h3>
+
+            <label class="toggle-row">
+              <span class="toggle-row__label">إشعارات البريد الإلكتروني</span>
+              <span class="toggle">
+                <input type="checkbox" [(ngModel)]="notifications.email" />
+                <span class="toggle__track"></span>
+              </span>
+            </label>
+
+            <label class="toggle-row">
+              <span class="toggle-row__label">إشعارات الرسائل النصية</span>
+              <span class="toggle">
+                <input type="checkbox" [(ngModel)]="notifications.sms" />
+                <span class="toggle__track"></span>
+              </span>
+            </label>
+
+            <label class="toggle-row">
+              <span class="toggle-row__label">إشعارات المنصة</span>
+              <span class="toggle">
+                <input type="checkbox" [(ngModel)]="notifications.platform" />
+                <span class="toggle__track"></span>
+              </span>
+            </label>
+          </div>
+
+          <div class="settings-group">
+            <h3 class="settings-group__title">أنواع الأحداث</h3>
+
+            <label class="checkbox-row">
+              <input type="checkbox" [(ngModel)]="notifications.events.newOffers" />
+              <span class="checkbox-row__label">عروض جديدة</span>
+            </label>
+
+            <label class="checkbox-row">
+              <input type="checkbox" [(ngModel)]="notifications.events.statusUpdates" />
+              <span class="checkbox-row__label">تحديثات الحالة</span>
+            </label>
+
+            <label class="checkbox-row">
+              <input type="checkbox" [(ngModel)]="notifications.events.payment" />
+              <span class="checkbox-row__label">المدفوعات</span>
+            </label>
+
+            <label class="checkbox-row">
+              <input type="checkbox" [(ngModel)]="notifications.events.marketing" />
+              <span class="checkbox-row__label">العروض التسويقية</span>
+            </label>
+          </div>
+        </div>
+      }
+
+      <!-- Fleet Tab (Carrier Only) -->
+      @if (activeTab === 'fleet' && userRole === 'carrier') {
+        <div class="panel-section">
+          <div class="panel-section__header">
+            <h2 class="panel-section__title">إدارة الأسطول</h2>
+            <button class="btn btn--primary btn--sm" (click)="addTruck()">
+              <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              إضافة شاحنة
+            </button>
+          </div>
+
+          <div class="fleet-grid">
+            @for (truck of trucks; track truck.id) {
+              <div class="truck-card" [class.truck-card--inactive]="!truck.active">
+                <div class="truck-card__header">
+                  <div>
+                    <h3 class="truck-card__type">{{ truck.type }}</h3>
+                    <p class="truck-card__plate">{{ truck.plateNumber }}</p>
+                  </div>
+                  <label class="toggle toggle--sm">
+                    <input type="checkbox" [checked]="truck.active" (change)="toggleTruck(truck)" />
+                    <span class="toggle__track"></span>
+                  </label>
+                </div>
+                <div class="truck-card__body">
+                  <div class="truck-card__stat">
+                    <span class="truck-card__stat-label">الحمولة القصوى</span>
+                    <span class="truck-card__stat-value">{{ truck.maxLoad }}</span>
+                  </div>
+                  <div class="truck-card__features">
+                    @for (feature of truck.features; track feature) {
+                      <span class="chip">{{ feature }}</span>
+                    }
+                  </div>
+                </div>
+                <div class="truck-card__footer">
+                  <span class="badge" [class.badge--active]="truck.active" [class.badge--inactive]="!truck.active">
+                    {{ truck.active ? 'نشط' : 'غير نشط' }}
+                  </span>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+    </main>
+  </div>
+</div>

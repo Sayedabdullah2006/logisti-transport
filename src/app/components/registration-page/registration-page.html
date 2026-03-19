@@ -1,0 +1,644 @@
+<div class="registration-page">
+
+  <!-- Success State -->
+  @if (registrationComplete) {
+    <div class="success-container">
+      <div class="success-card">
+        <div class="success-icon">
+          <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="32" fill="var(--color-success-bg)"/>
+            <path d="M44 24L28 40L20 32" stroke="var(--color-success)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h2>تم إرسال طلب التسجيل بنجاح</h2>
+        <p>سيتم مراجعة بياناتك والمستندات المرفقة من قبل فريقنا. ستتلقى إشعاراً عبر البريد الإلكتروني بنتيجة المراجعة خلال ٣-٥ أيام عمل.</p>
+        <div class="success-ref">
+          <span class="ref-label">رقم الطلب المرجعي</span>
+          <span class="ref-number">REG-{{ role === 'shipper' ? 'SHP' : 'CRR' }}-2026-00{{ role === 'shipper' ? '47' : '12' }}</span>
+        </div>
+        <button class="btn-primary" (click)="resetRole()">العودة للرئيسية</button>
+      </div>
+    </div>
+  } @else {
+
+    <div class="page-header">
+      <h1>تسجيل حساب جديد</h1>
+      <p>أنشئ حسابك في منصة لوجستي لبدء إدارة عمليات النقل</p>
+    </div>
+
+    <!-- Role Selection -->
+    @if (!role) {
+      <div class="role-selection">
+        <h2 class="section-title">اختر نوع الحساب</h2>
+        <div class="role-cards">
+
+          <button class="role-card" (click)="selectRole('shipper')">
+            <div class="role-icon">
+              <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                <rect x="4" y="8" width="32" height="24" rx="3" stroke="var(--color-primary)" stroke-width="2"/>
+                <path d="M4 14H36" stroke="var(--color-primary)" stroke-width="2"/>
+                <rect x="8" y="18" width="10" height="6" rx="1" stroke="var(--color-primary)" stroke-width="1.5"/>
+                <line x1="22" y1="19" x2="32" y2="19" stroke="var(--color-primary)" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="22" y1="23" x2="28" y2="23" stroke="var(--color-primary)" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3>طالب نقل</h3>
+            <p>للشركات والمؤسسات التي تحتاج خدمات نقل لبضائعها</p>
+            <span class="role-arrow">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path d="M12 4L6 10L12 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </button>
+
+          <button class="role-card" (click)="selectRole('carrier')">
+            <div class="role-icon">
+              <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                <rect x="2" y="12" width="22" height="16" rx="2" stroke="var(--color-primary)" stroke-width="2"/>
+                <path d="M24 18H32C34.2091 18 36 19.7909 36 22V28H24V18Z" stroke="var(--color-primary)" stroke-width="2"/>
+                <circle cx="10" cy="30" r="3" stroke="var(--color-primary)" stroke-width="2"/>
+                <circle cx="30" cy="30" r="3" stroke="var(--color-primary)" stroke-width="2"/>
+                <path d="M28 22H33" stroke="var(--color-primary)" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3>ناقل</h3>
+            <p>لشركات النقل والأفراد الذين يمتلكون أسطول مركبات</p>
+            <span class="role-arrow">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path d="M12 4L6 10L12 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </button>
+
+        </div>
+      </div>
+    }
+
+    <!-- Multi-step Form -->
+    @if (role) {
+      <div class="form-container">
+
+        <!-- Back to role selection -->
+        <button class="back-link" (click)="resetRole()">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M6 4L10 8L6 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          تغيير نوع الحساب
+        </button>
+
+        <div class="role-badge">
+          {{ role === 'shipper' ? 'تسجيل طالب نقل' : 'تسجيل ناقل' }}
+        </div>
+
+        <!-- Steps Indicator -->
+        <div class="steps-indicator">
+          @for (step of steps; track step.number) {
+            <div class="step-item" [class.active]="currentStep === step.number" [class.completed]="currentStep > step.number">
+              <div class="step-circle">
+                @if (currentStep > step.number) {
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                    <path d="M11 4.5L5.5 10L3 7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                } @else {
+                  {{ step.number }}
+                }
+              </div>
+              <span class="step-label">{{ step.label }}</span>
+              @if (step.number < steps.length) {
+                <div class="step-connector" [class.completed]="currentStep > step.number"></div>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- ==================== SHIPPER STEPS ==================== -->
+        @if (role === 'shipper') {
+
+          <!-- Step 1: Basic Info -->
+          @if (currentStep === 1) {
+            <div class="form-step">
+              <h2 class="step-title">البيانات الأساسية</h2>
+              <p class="step-desc">أدخل بيانات شركتك الأساسية ومعلومات التواصل</p>
+
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="s-company">اسم الشركة / المؤسسة</label>
+                  <input type="text" id="s-company" [(ngModel)]="shipperData.companyName" placeholder="مثال: شركة الوطنية للتجارة">
+                </div>
+                <div class="form-group">
+                  <label for="s-cr">رقم السجل التجاري</label>
+                  <input type="text" id="s-cr" [(ngModel)]="shipperData.commercialRegNumber" placeholder="10 أرقام">
+                </div>
+                <div class="form-group">
+                  <label for="s-tax">الرقم الضريبي</label>
+                  <input type="text" id="s-tax" [(ngModel)]="shipperData.taxNumber" placeholder="15 رقماً">
+                </div>
+                <div class="form-group">
+                  <label for="s-contact">اسم المسؤول</label>
+                  <input type="text" id="s-contact" [(ngModel)]="shipperData.contactPerson" placeholder="الاسم الكامل">
+                </div>
+                <div class="form-group">
+                  <label for="s-phone">رقم الجوال</label>
+                  <div class="input-with-prefix">
+                    <span class="input-prefix">966+</span>
+                    <input type="tel" id="s-phone" [(ngModel)]="shipperData.phone" placeholder="5XXXXXXXX">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="s-email">البريد الإلكتروني</label>
+                  <input type="email" id="s-email" [(ngModel)]="shipperData.email" placeholder="example&#64;company.com" dir="ltr">
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- Step 2: Documents -->
+          @if (currentStep === 2) {
+            <div class="form-step">
+              <h2 class="step-title">رفع المستندات</h2>
+              <p class="step-desc">ارفق المستندات المطلوبة للتحقق من بيانات شركتك</p>
+
+              <div class="upload-grid">
+                <div class="upload-card">
+                  <div class="upload-icon">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                      <path d="M18 4H8C6.89543 4 6 4.89543 6 6V26C6 27.1046 6.89543 28 8 28H24C25.1046 28 26 27.1046 26 26V12L18 4Z" stroke="var(--color-primary)" stroke-width="2" stroke-linejoin="round"/>
+                      <path d="M18 4V12H26" stroke="var(--color-primary)" stroke-width="2" stroke-linejoin="round"/>
+                      <line x1="10" y1="18" x2="22" y2="18" stroke="var(--color-primary)" stroke-width="1.5" stroke-linecap="round"/>
+                      <line x1="10" y1="22" x2="18" y2="22" stroke="var(--color-primary)" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                  </div>
+                  <h4>صورة السجل التجاري</h4>
+                  <p>PDF أو صورة بحجم لا يتجاوز 5MB</p>
+                  <label class="upload-btn">
+                    <input type="file" accept=".pdf,.jpg,.jpeg,.png" (change)="onFileChange($event, 'commercialRegFile')" hidden>
+                    @if (shipperData.commercialRegFile) {
+                      <span class="file-selected">
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M11 4.5L5.5 10L3 7.5" stroke="var(--color-success)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        تم رفع الملف
+                      </span>
+                    } @else {
+                      اختر ملفاً
+                    }
+                  </label>
+                </div>
+
+                <div class="upload-card">
+                  <div class="upload-icon">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                      <path d="M18 4H8C6.89543 4 6 4.89543 6 6V26C6 27.1046 6.89543 28 8 28H24C25.1046 28 26 27.1046 26 26V12L18 4Z" stroke="var(--color-text-muted)" stroke-width="2" stroke-linejoin="round"/>
+                      <path d="M18 4V12H26" stroke="var(--color-text-muted)" stroke-width="2" stroke-linejoin="round"/>
+                      <path d="M16 18V24M16 18L13 21M16 18L19 21" stroke="var(--color-text-muted)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </div>
+                  <h4>مستندات أخرى <span class="optional-tag">(اختياري)</span></h4>
+                  <p>أي مستندات إضافية تدعم طلبك</p>
+                  <label class="upload-btn secondary">
+                    <input type="file" accept=".pdf,.jpg,.jpeg,.png" (change)="onFileChange($event, 'otherDocsFile')" hidden>
+                    @if (shipperData.otherDocsFile) {
+                      <span class="file-selected">
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M11 4.5L5.5 10L3 7.5" stroke="var(--color-success)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        تم رفع الملف
+                      </span>
+                    } @else {
+                      اختر ملفاً
+                    }
+                  </label>
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- Step 3: Review -->
+          @if (currentStep === 3) {
+            <div class="form-step">
+              <h2 class="step-title">مراجعة وتأكيد</h2>
+              <p class="step-desc">راجع بياناتك قبل إرسال طلب التسجيل</p>
+
+              <div class="review-sections">
+                <div class="review-section">
+                  <h4>بيانات الشركة</h4>
+                  <div class="review-grid">
+                    <div class="review-item">
+                      <span class="review-label">اسم الشركة</span>
+                      <span class="review-value">{{ shipperData.companyName || '—' }}</span>
+                    </div>
+                    <div class="review-item">
+                      <span class="review-label">رقم السجل التجاري</span>
+                      <span class="review-value">{{ shipperData.commercialRegNumber || '—' }}</span>
+                    </div>
+                    <div class="review-item">
+                      <span class="review-label">الرقم الضريبي</span>
+                      <span class="review-value">{{ shipperData.taxNumber || '—' }}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="review-section">
+                  <h4>بيانات التواصل</h4>
+                  <div class="review-grid">
+                    <div class="review-item">
+                      <span class="review-label">المسؤول</span>
+                      <span class="review-value">{{ shipperData.contactPerson || '—' }}</span>
+                    </div>
+                    <div class="review-item">
+                      <span class="review-label">الجوال</span>
+                      <span class="review-value">{{ shipperData.phone ? '+966 ' + shipperData.phone : '—' }}</span>
+                    </div>
+                    <div class="review-item">
+                      <span class="review-label">البريد الإلكتروني</span>
+                      <span class="review-value" dir="ltr">{{ shipperData.email || '—' }}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="review-section">
+                  <h4>المستندات</h4>
+                  <div class="review-grid">
+                    <div class="review-item">
+                      <span class="review-label">السجل التجاري</span>
+                      <span class="review-value" [class.uploaded]="shipperData.commercialRegFile">
+                        {{ shipperData.commercialRegFile ? 'تم الرفع' : 'لم يُرفع' }}
+                      </span>
+                    </div>
+                    <div class="review-item">
+                      <span class="review-label">مستندات أخرى</span>
+                      <span class="review-value" [class.uploaded]="shipperData.otherDocsFile">
+                        {{ shipperData.otherDocsFile ? 'تم الرفع' : 'لم يُرفع' }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="terms-check">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="terms">
+                  <span class="checkmark"></span>
+                  أقر بصحة البيانات المدخلة وأوافق على <a href="#">الشروط والأحكام</a> و<a href="#">سياسة الخصوصية</a>
+                </label>
+              </div>
+            </div>
+          }
+        }
+
+        <!-- ==================== CARRIER STEPS ==================== -->
+        @if (role === 'carrier') {
+
+          <!-- Step 1: Basic Info -->
+          @if (currentStep === 1) {
+            <div class="form-step">
+              <h2 class="step-title">البيانات الأساسية</h2>
+              <p class="step-desc">أدخل بيانات منشأة النقل ومعلومات التواصل</p>
+
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="c-company">اسم الشركة / المؤسسة</label>
+                  <input type="text" id="c-company" [(ngModel)]="carrierData.companyName" placeholder="مثال: شركة السريع للنقل">
+                </div>
+                <div class="form-group">
+                  <label for="c-activity">نوع النشاط</label>
+                  <select id="c-activity" [(ngModel)]="carrierData.activityType">
+                    <option value="" disabled>اختر نوع النشاط</option>
+                    <option value="نقل بري">نقل بري</option>
+                    <option value="نقل بحري">نقل بحري</option>
+                    <option value="نقل متعدد الوسائط">نقل متعدد الوسائط</option>
+                    <option value="تخزين ونقل">تخزين ونقل</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="c-cr">رقم السجل التجاري</label>
+                  <input type="text" id="c-cr" [(ngModel)]="carrierData.commercialRegNumber" placeholder="10 أرقام">
+                </div>
+                <div class="form-group">
+                  <label for="c-contact">اسم المسؤول</label>
+                  <input type="text" id="c-contact" [(ngModel)]="carrierData.contactPerson" placeholder="الاسم الكامل">
+                </div>
+                <div class="form-group">
+                  <label for="c-phone">رقم الجوال</label>
+                  <div class="input-with-prefix">
+                    <span class="input-prefix">966+</span>
+                    <input type="tel" id="c-phone" [(ngModel)]="carrierData.phone" placeholder="5XXXXXXXX">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="c-email">البريد الإلكتروني</label>
+                  <input type="email" id="c-email" [(ngModel)]="carrierData.email" placeholder="example&#64;company.com" dir="ltr">
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- Step 2: License & Coverage -->
+          @if (currentStep === 2) {
+            <div class="form-step">
+              <h2 class="step-title">الترخيص والتغطية</h2>
+              <p class="step-desc">بيانات ترخيص النقل من هيئة النقل ومناطق التغطية</p>
+
+              <div class="form-grid">
+                <div class="form-group full-width">
+                  <label>رخصة نقل البضائع من وزارة النقل</label>
+                  <div class="file-upload-inline">
+                    <label class="upload-btn">
+                      <input type="file" accept=".pdf,.jpg,.jpeg,.png" (change)="onFileChange($event, 'licenseFile')" hidden>
+                      @if (carrierData.licenseFile) {
+                        <span class="file-selected">
+                          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M11 4.5L5.5 10L3 7.5" stroke="var(--color-success)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                          تم رفع الملف
+                        </span>
+                      } @else {
+                        رفع صورة الرخصة
+                      }
+                    </label>
+                    <span class="upload-hint">PDF أو صورة — حد أقصى 5MB</span>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="c-license-num">رقم الرخصة</label>
+                  <input type="text" id="c-license-num" [(ngModel)]="carrierData.licenseNumber" placeholder="رقم الرخصة">
+                </div>
+                <div class="form-group">
+                  <label for="c-license-exp">تاريخ انتهاء الرخصة</label>
+                  <input type="date" id="c-license-exp" [(ngModel)]="carrierData.licenseExpiry">
+                </div>
+              </div>
+
+              <div class="checkbox-section">
+                <h4>مناطق التغطية</h4>
+                <p class="section-hint">اختر المناطق التي تقدم فيها خدمات النقل</p>
+                <div class="checkbox-grid">
+                  @for (region of regions; track region) {
+                    <label class="chip-checkbox" [class.selected]="isRegionSelected(region)">
+                      <input type="checkbox" [checked]="isRegionSelected(region)" (change)="toggleRegion(region)" hidden>
+                      <span class="chip-check">
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M10 3L4.5 8.5L2 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </span>
+                      {{ region }}
+                    </label>
+                  }
+                </div>
+              </div>
+
+              <div class="checkbox-section">
+                <h4>أنواع النقل</h4>
+                <p class="section-hint">اختر أنواع البضائع التي تنقلها</p>
+                <div class="checkbox-grid">
+                  @for (type of transportTypes; track type) {
+                    <label class="chip-checkbox" [class.selected]="isTransportTypeSelected(type)">
+                      <input type="checkbox" [checked]="isTransportTypeSelected(type)" (change)="toggleTransportType(type)" hidden>
+                      <span class="chip-check">
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M10 3L4.5 8.5L2 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </span>
+                      {{ type }}
+                    </label>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- Step 3: Fleet -->
+          @if (currentStep === 3) {
+            <div class="form-step">
+              <h2 class="step-title">أسطول المركبات</h2>
+              <p class="step-desc">أضف بيانات شاحناتك ومركبات النقل</p>
+
+              <!-- Add truck form -->
+              <div class="add-truck-form">
+                <h4>إضافة مركبة</h4>
+                <div class="form-grid cols-3">
+                  <div class="form-group">
+                    <label for="truck-type">نوع المركبة</label>
+                    <select id="truck-type" [(ngModel)]="newTruck.type">
+                      <option value="" disabled>اختر النوع</option>
+                      @for (tt of truckTypes; track tt) {
+                        <option [value]="tt">{{ tt }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="truck-load">الحمولة القصوى (طن)</label>
+                    <input type="number" id="truck-load" [(ngModel)]="newTruck.maxLoad" placeholder="مثال: 30">
+                  </div>
+                  <div class="form-group align-end">
+                    <button class="btn-add-truck" (click)="addTruck()" [disabled]="!newTruck.type || !newTruck.maxLoad">
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <path d="M8 3V13M3 8H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                      </svg>
+                      إضافة
+                    </button>
+                  </div>
+                </div>
+                <div class="truck-features-row">
+                  <span class="features-label">المميزات:</span>
+                  <div class="features-chips">
+                    @for (feat of truckFeatures; track feat) {
+                      <label class="mini-chip" [class.selected]="isTruckFeatureSelected(feat)">
+                        <input type="checkbox" [checked]="isTruckFeatureSelected(feat)" (change)="toggleTruckFeature(feat)" hidden>
+                        {{ feat }}
+                      </label>
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <!-- Fleet list -->
+              @if (trucks.length > 0) {
+                <div class="fleet-list">
+                  <h4>المركبات المضافة <span class="count-badge">{{ trucks.length }}</span></h4>
+                  <div class="fleet-cards">
+                    @for (truck of trucks; track $index) {
+                      <div class="fleet-card">
+                        <div class="fleet-card-header">
+                          <div class="fleet-card-icon">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                              <rect x="1" y="6" width="12" height="8" rx="1" stroke="var(--color-primary)" stroke-width="1.5"/>
+                              <path d="M13 9H16C17.1046 9 18 9.89543 18 11V14H13V9Z" stroke="var(--color-primary)" stroke-width="1.5"/>
+                              <circle cx="5" cy="15" r="1.5" stroke="var(--color-primary)" stroke-width="1.5"/>
+                              <circle cx="16" cy="15" r="1.5" stroke="var(--color-primary)" stroke-width="1.5"/>
+                            </svg>
+                          </div>
+                          <div class="fleet-card-info">
+                            <span class="fleet-type">{{ truck.type }}</span>
+                            <span class="fleet-load">{{ truck.maxLoad }} طن</span>
+                          </div>
+                          <button class="fleet-remove" (click)="removeTruck($index)">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                              <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            </svg>
+                          </button>
+                        </div>
+                        @if (truck.features.length > 0) {
+                          <div class="fleet-features">
+                            @for (f of truck.features; track f) {
+                              <span class="feature-tag">{{ f }}</span>
+                            }
+                          </div>
+                        }
+                      </div>
+                    }
+                  </div>
+                </div>
+              } @else {
+                <div class="empty-fleet">
+                  <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                    <rect x="4" y="14" width="24" height="18" rx="2" stroke="var(--color-text-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+                    <path d="M28 20H36C38.2091 20 40 21.7909 40 24V32H28V20Z" stroke="var(--color-text-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+                    <circle cx="12" cy="34" r="3" stroke="var(--color-text-muted)" stroke-width="1.5"/>
+                    <circle cx="36" cy="34" r="3" stroke="var(--color-text-muted)" stroke-width="1.5"/>
+                  </svg>
+                  <p>لم تتم إضافة أي مركبات بعد</p>
+                </div>
+              }
+            </div>
+          }
+
+          <!-- Step 4: Review -->
+          @if (currentStep === 4) {
+            <div class="form-step">
+              <h2 class="step-title">مراجعة وتأكيد</h2>
+              <p class="step-desc">راجع جميع البيانات قبل إرسال طلب التسجيل</p>
+
+              <div class="review-sections">
+                <div class="review-section">
+                  <h4>بيانات المنشأة</h4>
+                  <div class="review-grid">
+                    <div class="review-item">
+                      <span class="review-label">اسم الشركة</span>
+                      <span class="review-value">{{ carrierData.companyName || '—' }}</span>
+                    </div>
+                    <div class="review-item">
+                      <span class="review-label">نوع النشاط</span>
+                      <span class="review-value">{{ carrierData.activityType || '—' }}</span>
+                    </div>
+                    <div class="review-item">
+                      <span class="review-label">السجل التجاري</span>
+                      <span class="review-value">{{ carrierData.commercialRegNumber || '—' }}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="review-section">
+                  <h4>بيانات التواصل</h4>
+                  <div class="review-grid">
+                    <div class="review-item">
+                      <span class="review-label">المسؤول</span>
+                      <span class="review-value">{{ carrierData.contactPerson || '—' }}</span>
+                    </div>
+                    <div class="review-item">
+                      <span class="review-label">الجوال</span>
+                      <span class="review-value">{{ carrierData.phone ? '+966 ' + carrierData.phone : '—' }}</span>
+                    </div>
+                    <div class="review-item">
+                      <span class="review-label">البريد الإلكتروني</span>
+                      <span class="review-value" dir="ltr">{{ carrierData.email || '—' }}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="review-section">
+                  <h4>الترخيص</h4>
+                  <div class="review-grid">
+                    <div class="review-item">
+                      <span class="review-label">رقم الرخصة</span>
+                      <span class="review-value">{{ carrierData.licenseNumber || '—' }}</span>
+                    </div>
+                    <div class="review-item">
+                      <span class="review-label">تاريخ الانتهاء</span>
+                      <span class="review-value">{{ carrierData.licenseExpiry || '—' }}</span>
+                    </div>
+                    <div class="review-item">
+                      <span class="review-label">صورة الرخصة</span>
+                      <span class="review-value" [class.uploaded]="carrierData.licenseFile">
+                        {{ carrierData.licenseFile ? 'تم الرفع' : 'لم تُرفع' }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="review-section">
+                  <h4>مناطق التغطية</h4>
+                  <div class="review-chips">
+                    @for (r of carrierData.selectedRegions; track r) {
+                      <span class="review-chip">{{ r }}</span>
+                    }
+                    @if (carrierData.selectedRegions.length === 0) {
+                      <span class="review-value">لم يتم اختيار مناطق</span>
+                    }
+                  </div>
+                </div>
+
+                <div class="review-section">
+                  <h4>أنواع النقل</h4>
+                  <div class="review-chips">
+                    @for (t of carrierData.selectedTransportTypes; track t) {
+                      <span class="review-chip">{{ t }}</span>
+                    }
+                    @if (carrierData.selectedTransportTypes.length === 0) {
+                      <span class="review-value">لم يتم اختيار أنواع</span>
+                    }
+                  </div>
+                </div>
+
+                <div class="review-section">
+                  <h4>أسطول المركبات</h4>
+                  @if (trucks.length > 0) {
+                    <div class="review-fleet-summary">
+                      @for (truck of trucks; track $index) {
+                        <div class="review-fleet-item">
+                          <span>{{ truck.type }}</span>
+                          <span class="review-fleet-load">{{ truck.maxLoad }} طن</span>
+                          @if (truck.features.length > 0) {
+                            <span class="review-fleet-features">{{ truck.features.join('، ') }}</span>
+                          }
+                        </div>
+                      }
+                    </div>
+                  } @else {
+                    <span class="review-value">لم تتم إضافة مركبات</span>
+                  }
+                </div>
+              </div>
+
+              <div class="terms-check">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="terms-carrier">
+                  <span class="checkmark"></span>
+                  أقر بصحة البيانات المدخلة وأوافق على <a href="#">الشروط والأحكام</a> و<a href="#">سياسة الخصوصية</a>
+                </label>
+              </div>
+            </div>
+          }
+        }
+
+        <!-- Navigation Buttons -->
+        <div class="form-actions">
+          @if (currentStep > 1) {
+            <button class="btn-secondary" (click)="prevStep()">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M6 4L10 8L6 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              السابق
+            </button>
+          }
+          <div class="actions-spacer"></div>
+          @if (currentStep < totalSteps) {
+            <button class="btn-primary" (click)="nextStep()">
+              التالي
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M10 4L6 8L10 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          } @else {
+            <button class="btn-primary submit-btn" (click)="submitRegistration()">
+              إرسال طلب التسجيل
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M2 8H14M10 4L14 8L10 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" transform="scale(-1,1) translate(-16,0)"/>
+              </svg>
+            </button>
+          }
+        </div>
+
+      </div>
+    }
+  }
+
+</div>

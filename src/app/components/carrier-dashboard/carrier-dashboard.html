@@ -1,0 +1,615 @@
+<div class="page">
+  <h1 class="page__title">{{ t.t('carrier.title') }}</h1>
+
+  <!-- Notification Toast -->
+  @if (notification) {
+    <div class="toast" [attr.data-type]="notification.type" (click)="dismissNotification()">
+      @if (notification.type === 'success') {
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      }
+      @if (notification.type === 'error') {
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+      }
+      @if (notification.type === 'info') {
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      }
+      <span>{{ notification.message }}</span>
+    </div>
+  }
+
+  <!-- KPIs -->
+  <div class="kpi-row">
+    @for (kpi of kpis; track kpi.label) {
+      <div class="kpi-card">
+        <div class="kpi-card__icon" [attr.data-icon]="kpi.icon">
+          @if (kpi.icon === 'inbox') {
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+          }
+          @if (kpi.icon === 'truck') {
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          }
+          @if (kpi.icon === 'check') {
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          }
+          @if (kpi.icon === 'star') {
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          }
+        </div>
+        <div class="kpi-card__data">
+          <span class="kpi-card__value">{{ kpi.value }}</span>
+          <span class="kpi-card__label">{{ t.t(kpi.label) }}</span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tabs__item" [class.tabs__item--active]="activeTab === 'new'" (click)="activeTab = 'new'">
+      {{ t.t('carrier.newTab') }}
+    </button>
+    <button class="tabs__item" [class.tabs__item--active]="activeTab === 'offers'" (click)="activeTab = 'offers'">
+      {{ t.t('carrier.offersTab') }}
+      @if (unseenNotificationsCount > 0) {
+        <span class="tabs__badge">{{ unseenNotificationsCount }}</span>
+      }
+    </button>
+    <button class="tabs__item" [class.tabs__item--active]="activeTab === 'accepted'" (click)="activeTab = 'accepted'">
+      {{ t.t('carrier.acceptedTab') }}
+    </button>
+    <button class="tabs__item" [class.tabs__item--active]="activeTab === 'ratings'" (click)="activeTab = 'ratings'">
+      {{ t.t('carrier.ratingsTab') }}
+    </button>
+  </div>
+
+  <!-- Tab: New Requests -->
+  @if (activeTab === 'new') {
+    <div class="filters-bar">
+      <div class="filters-bar__group">
+        <label class="filters-bar__label">{{ t.t('carrier.serviceType') }}</label>
+        <select class="filters-bar__select" [(ngModel)]="filterServiceType">
+          <option value="">{{ t.t('carrier.all') }}</option>
+          @for (type of serviceTypes; track type) {
+            <option [value]="type">{{ type }}</option>
+          }
+        </select>
+      </div>
+      <div class="filters-bar__group">
+        <label class="filters-bar__label">{{ t.t('carrier.regionFilter') }}</label>
+        <select class="filters-bar__select" [(ngModel)]="filterRegion">
+          <option value="">{{ t.t('carrier.all') }}</option>
+          @for (region of regions; track region) {
+            <option [value]="region">{{ region }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <div class="cards-grid">
+      @for (req of filteredRequests; track req.id) {
+        <div class="request-card">
+          <div class="request-card__top">
+            <span class="request-card__id">{{ req.id }}</span>
+            <span class="request-card__expires">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              {{ t.t('carrier.expiresIn') }} {{ t.isArabic() ? req.expiresIn : req.expiresInEn }}
+            </span>
+          </div>
+          <div class="request-card__route">
+            <div class="request-card__point">
+              <span class="request-card__dot request-card__dot--start"></span>
+              {{ t.isArabic() ? req.origin : req.originEn }}
+            </div>
+            <svg class="request-card__arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            <div class="request-card__point">
+              <span class="request-card__dot request-card__dot--end"></span>
+              {{ t.isArabic() ? req.destination : req.destinationEn }}
+            </div>
+          </div>
+          <div class="request-card__details">
+            <span class="request-card__tag">{{ t.isArabic() ? req.shipmentType : req.shipmentTypeEn }}</span>
+            <span class="request-card__detail">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a4 4 0 0 0-8 0v2"/></svg>
+              {{ req.weight }}
+            </span>
+            <span class="request-card__detail">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              {{ req.loadDate }}
+            </span>
+            <span class="request-card__tag request-card__tag--region">{{ t.isArabic() ? req.region : req.regionEn }}</span>
+          </div>
+          <div class="request-card__actions">
+            <button class="btn btn--primary" (click)="openOfferModal(req)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+              {{ t.t('carrier.submitOffer') }}
+            </button>
+          </div>
+        </div>
+      }
+      @if (filteredRequests.length === 0) {
+        <div class="empty-state">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+          <p>{{ t.t('carrier.noMatchingRequests') }}</p>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Tab: My Offers -->
+  @if (activeTab === 'offers') {
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>{{ t.t('carrier.requestId') }}</th>
+            <th>{{ t.t('carrier.from') }}</th>
+            <th>{{ t.t('carrier.to') }}</th>
+            <th>{{ t.t('carrier.offeredPrice') }}</th>
+            <th>{{ t.t('carrier.deliveryTime') }}</th>
+            <th>{{ t.t('carrier.negotiable') }}</th>
+            <th>{{ t.t('carrier.offerStatus') }}</th>
+            <th>{{ t.t('carrier.actionsCol') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (offer of myOffers; track offer.requestId) {
+            <tr [class.table__row--unseen]="!offer.notificationSeen && offer.status !== 'pending'">
+              <td class="table__id">{{ offer.requestId }}</td>
+              <td>{{ t.isArabic() ? offer.origin : offer.originEn }}</td>
+              <td>{{ t.isArabic() ? offer.destination : offer.destinationEn }}</td>
+              <td class="table__price">{{ offer.price }} {{ t.t('create.sar') }}</td>
+              <td>{{ t.isArabic() ? offer.deliveryDays : offer.deliveryDaysEn }}</td>
+              <td>
+                @if (offer.negotiable) {
+                  <span class="badge badge--info">{{ t.t('carrier.yes') }}</span>
+                } @else {
+                  <span class="badge badge--muted">{{ t.t('carrier.no') }}</span>
+                }
+              </td>
+              <td>
+                <span class="offer-status" [attr.data-status]="offer.status">
+                  {{ t.t(offer.statusLabel) }}
+                </span>
+                @if (!offer.notificationSeen && offer.status === 'accepted') {
+                  <button class="notification-dot" (click)="markNotificationSeen(offer)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                  </button>
+                }
+                @if (!offer.notificationSeen && offer.status === 'rejected') {
+                  <button class="notification-dot notification-dot--reject" (click)="markNotificationSeen(offer)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                  </button>
+                }
+              </td>
+              <td>
+                @if (offer.status === 'pending') {
+                  <button class="btn btn--small btn--outline" (click)="openEditOffer(offer)">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    {{ t.t('carrier.edit') }}
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <!-- Tab: Accepted Orders -->
+  @if (activeTab === 'accepted') {
+    <div class="cards-list">
+      @for (order of acceptedOrders; track order.id) {
+        <div class="order-card">
+          <div class="order-card__header">
+            <span class="order-card__id">{{ order.id }}</span>
+            <span class="order-card__type">{{ t.isArabic() ? order.shipmentType : order.shipmentTypeEn }}</span>
+          </div>
+          <div class="order-card__route">
+            {{ t.isArabic() ? order.origin : order.originEn }}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            {{ t.isArabic() ? order.destination : order.destinationEn }}
+          </div>
+
+          <div class="order-card__info-grid">
+            <div class="order-card__info-item">
+              <span class="order-card__info-label">{{ t.t('carrier.agreedPrice') }}</span>
+              <span class="order-card__info-value order-card__info-value--price">{{ order.agreedPrice }} {{ t.t('create.sar') }}</span>
+            </div>
+            <div class="order-card__info-item">
+              <span class="order-card__info-label">{{ t.t('carrier.shipperName') }}</span>
+              <span class="order-card__info-value">{{ t.isArabic() ? order.shipperName : order.shipperNameEn }}</span>
+            </div>
+            <div class="order-card__info-item">
+              <span class="order-card__info-label">{{ t.t('carrier.shipperPhone') }}</span>
+              <span class="order-card__info-value" dir="ltr">{{ order.shipperPhone }}</span>
+            </div>
+            <div class="order-card__info-item">
+              <span class="order-card__info-label">{{ t.t('carrier.shipperEmail') }}</span>
+              <span class="order-card__info-value" dir="ltr">{{ order.shipperEmail }}</span>
+            </div>
+          </div>
+
+          <div class="order-card__status-row">
+            <span class="order-card__status-label">{{ t.t('carrier.currentStatus') }}</span>
+            <span class="order-card__status-badge" [attr.data-status-level]="getStatusIndex(order.currentStatus)">
+              {{ t.t(getStatusKey(order.currentStatus)) }}
+            </span>
+          </div>
+
+          <div class="status-progress">
+            @for (step of statusOptions; track $index) {
+              <div class="status-progress__step" [class.status-progress__step--done]="$index < getStatusIndex(order.currentStatus)" [class.status-progress__step--active]="$index === getStatusIndex(order.currentStatus)">
+                <div class="status-progress__dot">
+                  @if ($index < getStatusIndex(order.currentStatus)) {
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  }
+                </div>
+                <span class="status-progress__label">{{ t.t(step) }}</span>
+              </div>
+              @if ($index < statusOptions.length - 1) {
+                <div class="status-progress__line" [class.status-progress__line--done]="$index < getStatusIndex(order.currentStatus)"></div>
+              }
+            }
+          </div>
+
+          @if (order.vehiclePlate || order.driverName) {
+            <div class="order-card__vehicle-info">
+              <div class="order-card__vehicle-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                {{ t.t('carrier.vehicleDriver') }}
+              </div>
+              <div class="order-card__vehicle-grid">
+                @if (order.vehiclePlate) {
+                  <span>{{ t.t('carrier.plate') }} {{ order.vehiclePlate }}</span>
+                }
+                @if (order.driverName) {
+                  <span>{{ t.t('carrier.driver') }} {{ t.isArabic() ? order.driverName : order.driverNameEn }}</span>
+                }
+                @if (order.driverPhone) {
+                  <span dir="ltr">{{ t.t('carrier.phone') }} {{ order.driverPhone }}</span>
+                }
+              </div>
+            </div>
+          }
+
+          @if (order.deliveryConfirmed) {
+            <div class="order-card__delivery-confirmed">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              <span>{{ t.t('carrier.deliveryConfirmed') }} — {{ order.deliveryDate }} — {{ t.t('carrier.receiver') }} {{ t.isArabic() ? order.receiverName : order.receiverNameEn }}</span>
+            </div>
+          }
+
+          @if (!order.deliveryConfirmed) {
+            <div class="order-card__actions">
+              <button class="btn btn--small btn--outline" (click)="openStatusModal(order)">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                {{ t.t('carrier.updateStatus') }}
+              </button>
+              <button class="btn btn--small btn--outline" (click)="openVehicleModal(order)">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                {{ t.t('carrier.vehicleInfo') }}
+              </button>
+              @if (order.currentStatus === 'في الطريق' || order.currentStatus === 'تحميل مكتمل' || order.currentStatus === 'req.onTheWay' || order.currentStatus === 'req.loadingDone') {
+                <button class="btn btn--small btn--primary" (click)="openDeliveryModal(order)">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                  {{ t.t('carrier.confirmDelivery') }}
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Tab: Ratings -->
+  @if (activeTab === 'ratings') {
+    <div class="ratings-section">
+      <div class="rating-summary">
+        <div class="rating-summary__average">
+          <span class="rating-summary__number">{{ averageRating }}</span>
+          <div class="rating-summary__stars">
+            @for (s of starsArray(averageRatingRounded); track $index) {
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="var(--color-warning)" stroke="var(--color-warning)" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            }
+            @for (s of emptyStarsArray(averageRatingRounded); track $index) {
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-gray-300)" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            }
+          </div>
+          <span class="rating-summary__count">{{ t.t('carrier.fromReviews') }} {{ ratings.length }} {{ t.t('carrier.review') }}</span>
+        </div>
+        <div class="rating-summary__distribution">
+          @for (dist of ratingDistribution; track dist.star) {
+            <div class="rating-bar">
+              <span class="rating-bar__label">{{ dist.star }}</span>
+              <svg class="rating-bar__star" width="12" height="12" viewBox="0 0 24 24" fill="var(--color-warning)" stroke="var(--color-warning)" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <div class="rating-bar__track">
+                <div class="rating-bar__fill" [style.width.%]="dist.percentage"></div>
+              </div>
+              <span class="rating-bar__count">{{ dist.count }}</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>{{ t.t('carrier.requestId') }}</th>
+              <th>{{ t.t('carrier.route') }}</th>
+              <th>{{ t.t('carrier.shipper') }}</th>
+              <th>{{ t.t('carrier.ratingCol') }}</th>
+              <th>{{ t.t('carrier.comment') }}</th>
+              <th>{{ t.t('carrier.dateCol') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of ratings; track r.orderId) {
+              <tr>
+                <td class="table__id">{{ r.orderId }}</td>
+                <td>{{ t.isArabic() ? r.origin : r.originEn }} — {{ t.isArabic() ? r.destination : r.destinationEn }}</td>
+                <td>{{ t.isArabic() ? r.shipperName : r.shipperNameEn }}</td>
+                <td>
+                  <div class="table__stars">
+                    @for (s of starsArray(r.rating); track $index) {
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--color-warning)" stroke="var(--color-warning)" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    }
+                    @for (s of emptyStarsArray(r.rating); track $index) {
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-gray-300)" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    }
+                  </div>
+                </td>
+                <td class="table__comment">{{ t.isArabic() ? r.comment : r.commentEn }}</td>
+                <td>{{ r.date }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Offer Modal -->
+  @if (offerModalRequest) {
+    <div class="modal-backdrop" (click)="closeOfferModal()">
+      <div class="modal" (click)="$event.stopPropagation()">
+        @if (!offerSubmitted) {
+          <div class="modal__header">
+            <h2 class="modal__title">{{ t.t('carrier.submitOfferTitle') }} — {{ offerModalRequest.id }}</h2>
+            <button class="modal__close" (click)="closeOfferModal()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <div class="modal__body">
+            <div class="modal__summary">
+              <div class="modal__summary-route">
+                <span class="modal__summary-dot modal__summary-dot--start"></span>
+                {{ t.isArabic() ? offerModalRequest.origin : offerModalRequest.originEn }}
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                <span class="modal__summary-dot modal__summary-dot--end"></span>
+                {{ t.isArabic() ? offerModalRequest.destination : offerModalRequest.destinationEn }}
+              </div>
+              <div class="modal__summary-details">
+                <span>{{ t.isArabic() ? offerModalRequest.shipmentType : offerModalRequest.shipmentTypeEn }}</span>
+                <span>{{ offerModalRequest.weight }}</span>
+                <span>{{ offerModalRequest.loadDate }}</span>
+              </div>
+            </div>
+
+            <div class="modal__form">
+              <div class="modal__form-row">
+                <div class="modal__form-group">
+                  <label class="modal__label">{{ t.t('carrier.totalPrice') }}</label>
+                  <input type="text" class="modal__input" [placeholder]="t.t('carrier.pricePlaceholder')" [(ngModel)]="offerForm.price" />
+                </div>
+                <div class="modal__form-group">
+                  <label class="modal__label">{{ t.t('carrier.expectedDelivery') }}</label>
+                  <select class="modal__select" [(ngModel)]="offerForm.deliveryDays">
+                    <option value="">{{ t.t('carrier.selectDuration') }}</option>
+                    <option>{{ t.t('carrier.oneDay') }}</option>
+                    <option>{{ t.t('carrier.twoDays') }}</option>
+                    <option>{{ t.t('carrier.threeDays') }}</option>
+                    <option>{{ t.t('carrier.fourDays') }}</option>
+                    <option>{{ t.t('carrier.fiveDays') }}</option>
+                    <option>{{ t.t('carrier.oneWeek') }}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="modal__form-group">
+                <label class="modal__label">{{ t.t('carrier.specialNotes') }}</label>
+                <textarea class="modal__textarea" rows="3" placeholder="..." [(ngModel)]="offerForm.notes"></textarea>
+              </div>
+              <label class="modal__checkbox">
+                <input type="checkbox" [(ngModel)]="offerForm.negotiable" />
+                <span class="modal__checkbox-box"></span>
+                {{ t.t('carrier.priceNegotiable') }}
+              </label>
+            </div>
+          </div>
+          <div class="modal__footer">
+            <button class="btn btn--outline" (click)="closeOfferModal()">{{ t.t('carrier.cancel') }}</button>
+            <button class="btn btn--primary" (click)="submitOffer()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+              {{ t.t('carrier.sendOffer') }}
+            </button>
+          </div>
+        } @else {
+          <div class="modal__success">
+            <div class="modal__success-icon">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <h3 class="modal__success-title">{{ t.t('carrier.offerSent') }}</h3>
+            <p class="modal__success-desc">{{ t.t('carrier.offerSentDesc') }}</p>
+            <div class="modal__success-actions">
+              <button class="btn btn--outline" (click)="closeOfferModal()">{{ t.t('carrier.close') }}</button>
+              <button class="btn btn--primary" (click)="closeOfferModal(); activeTab = 'offers'">{{ t.t('carrier.viewMyOffers') }}</button>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Edit Offer Modal -->
+  @if (editOfferTarget) {
+    <div class="modal-backdrop" (click)="closeEditOffer()">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal__header">
+          <h2 class="modal__title">{{ t.t('carrier.editOffer') }} — {{ editOfferTarget.requestId }}</h2>
+          <button class="modal__close" (click)="closeEditOffer()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="modal__body">
+          <div class="modal__form">
+            <div class="modal__form-row">
+              <div class="modal__form-group">
+                <label class="modal__label">{{ t.t('carrier.totalPrice') }}</label>
+                <input type="text" class="modal__input" [(ngModel)]="editOfferForm.price" />
+              </div>
+              <div class="modal__form-group">
+                <label class="modal__label">{{ t.t('carrier.expectedDelivery') }}</label>
+                <select class="modal__select" [(ngModel)]="editOfferForm.deliveryDays">
+                  <option value="">{{ t.t('carrier.selectDuration') }}</option>
+                  <option>{{ t.t('carrier.oneDay') }}</option>
+                  <option>{{ t.t('carrier.twoDays') }}</option>
+                  <option>{{ t.t('carrier.threeDays') }}</option>
+                  <option>{{ t.t('carrier.fourDays') }}</option>
+                  <option>{{ t.t('carrier.fiveDays') }}</option>
+                  <option>{{ t.t('carrier.oneWeek') }}</option>
+                </select>
+              </div>
+            </div>
+            <div class="modal__form-group">
+              <label class="modal__label">{{ t.t('carrier.specialNotes') }}</label>
+              <textarea class="modal__textarea" rows="3" [(ngModel)]="editOfferForm.notes"></textarea>
+            </div>
+            <label class="modal__checkbox">
+              <input type="checkbox" [(ngModel)]="editOfferForm.negotiable" />
+              <span class="modal__checkbox-box"></span>
+              {{ t.t('carrier.priceNegotiable') }}
+            </label>
+          </div>
+        </div>
+        <div class="modal__footer">
+          <button class="btn btn--outline" (click)="closeEditOffer()">{{ t.t('carrier.cancel') }}</button>
+          <button class="btn btn--primary" (click)="saveEditOffer()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            {{ t.t('carrier.saveChanges') }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Status Update Modal -->
+  @if (statusModalOrder) {
+    <div class="modal-backdrop" (click)="closeStatusModal()">
+      <div class="modal modal--sm" (click)="$event.stopPropagation()">
+        <div class="modal__header">
+          <h2 class="modal__title">{{ t.t('carrier.updateStatusTitle') }} — {{ statusModalOrder.id }}</h2>
+          <button class="modal__close" (click)="closeStatusModal()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="modal__body">
+          <div class="modal__form-group">
+            <label class="modal__label">{{ t.t('carrier.newStatus') }}</label>
+            <select class="modal__select" [(ngModel)]="statusUpdateValue">
+              @for (opt of statusOptions; track opt) {
+                <option [value]="opt">{{ t.t(opt) }}</option>
+              }
+            </select>
+          </div>
+        </div>
+        <div class="modal__footer">
+          <button class="btn btn--outline" (click)="closeStatusModal()">{{ t.t('carrier.cancel') }}</button>
+          <button class="btn btn--primary" (click)="saveStatusUpdate()">{{ t.t('carrier.save') }}</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Vehicle/Driver Modal -->
+  @if (vehicleModalOrder) {
+    <div class="modal-backdrop" (click)="closeVehicleModal()">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal__header">
+          <h2 class="modal__title">{{ t.t('carrier.vehicleTitle') }} — {{ vehicleModalOrder.id }}</h2>
+          <button class="modal__close" (click)="closeVehicleModal()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="modal__body">
+          <div class="modal__form">
+            <div class="modal__form-group">
+              <label class="modal__label">{{ t.t('carrier.plateNumber') }}</label>
+              <input type="text" class="modal__input" [placeholder]="t.t('carrier.platePlaceholder')" [(ngModel)]="vehicleForm.plate" />
+            </div>
+            <div class="modal__form-row">
+              <div class="modal__form-group">
+                <label class="modal__label">{{ t.t('carrier.driverName') }}</label>
+                <input type="text" class="modal__input" [placeholder]="t.t('carrier.driverNamePlaceholder')" [(ngModel)]="vehicleForm.driverName" />
+              </div>
+              <div class="modal__form-group">
+                <label class="modal__label">{{ t.t('carrier.driverPhone') }}</label>
+                <input type="text" class="modal__input" dir="ltr" placeholder="05XXXXXXXX" [(ngModel)]="vehicleForm.driverPhone" />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal__footer">
+          <button class="btn btn--outline" (click)="closeVehicleModal()">{{ t.t('carrier.cancel') }}</button>
+          <button class="btn btn--primary" (click)="saveVehicleInfo()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            {{ t.t('carrier.saveData') }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Delivery Confirmation Modal -->
+  @if (deliveryModalOrder) {
+    <div class="modal-backdrop" (click)="closeDeliveryModal()">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal__header">
+          <h2 class="modal__title">{{ t.t('carrier.confirmDeliveryTitle') }} — {{ deliveryModalOrder.id }}</h2>
+          <button class="modal__close" (click)="closeDeliveryModal()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="modal__body">
+          <div class="modal__form">
+            <div class="modal__form-row">
+              <div class="modal__form-group">
+                <label class="modal__label">{{ t.t('carrier.deliveryDate') }}</label>
+                <input type="date" class="modal__input" [(ngModel)]="deliveryForm.date" />
+              </div>
+              <div class="modal__form-group">
+                <label class="modal__label">{{ t.t('carrier.receiverName') }}</label>
+                <input type="text" class="modal__input" [placeholder]="t.t('carrier.receiverPlaceholder')" [(ngModel)]="deliveryForm.receiverName" />
+              </div>
+            </div>
+            <div class="modal__form-group">
+              <label class="modal__label">{{ t.t('carrier.deliveryPhoto') }}</label>
+              <div class="modal__file-upload">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <span>{{ t.t('carrier.clickToUpload') }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal__footer">
+          <button class="btn btn--outline" (click)="closeDeliveryModal()">{{ t.t('carrier.cancel') }}</button>
+          <button class="btn btn--primary" (click)="confirmDelivery()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            {{ t.t('carrier.confirmDelivery') }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

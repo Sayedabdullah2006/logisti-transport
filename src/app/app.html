@@ -1,0 +1,115 @@
+<div class="app-shell">
+  <!-- Top Header Bar -->
+  <header class="top-header">
+    <div class="top-header__inner">
+      <div class="top-header__right">
+        <!-- Mobile menu button -->
+        <button class="top-header__menu-btn" (click)="toggleSidebar()">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <img class="top-header__logo" src="https://logisti.sa/assets/imgs/webp/logo.webp" alt="لوجستي" />
+        <nav class="top-header__nav">
+          <a href="https://logisti.sa" class="top-header__link">{{ t.t('app.home') }}</a>
+          <a href="https://logisti.sa" class="top-header__link top-header__link--has-arrow">
+            {{ t.t('app.logisti') }}
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </a>
+          <a href="https://logisti.sa/ar/services" class="top-header__link" target="_blank">{{ t.t('app.services') }}</a>
+          <a href="https://logisti.sa/ar/shipping-lines" class="top-header__link" target="_blank">{{ t.t('app.map') }}</a>
+          <a href="https://logisti.sa/ar/areas" class="top-header__link" target="_blank">{{ t.t('app.centers') }}</a>
+          <a href="https://lpsec.nidlp.gov.sa/ar" class="top-header__link" target="_blank">{{ t.t('app.council') }}</a>
+        </nav>
+      </div>
+      <div class="top-header__left">
+        <button class="top-header__search-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          {{ t.t('app.search') }}
+        </button>
+        <button class="top-header__lang-btn" (click)="toggleLanguage()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          {{ t.t('app.langBtn') }}
+        </button>
+        <a class="top-header__user" routerLink="/profile">
+          <span class="top-header__user-avatar">{{ t.isArabic() ? 'أ' : 'A' }}</span>
+          <span class="top-header__user-name">{{ t.t('app.userName') }}</span>
+          <svg class="top-header__user-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-body">
+    <!-- Mobile overlay -->
+    @if (!sidebarCollapsed && isMobile) {
+      <div class="sidebar-overlay" (click)="sidebarCollapsed = true"></div>
+    }
+    <!-- Right Sidebar -->
+    <aside class="sidebar" [class.sidebar--collapsed]="sidebarCollapsed" [class.sidebar--mobile-open]="!sidebarCollapsed">
+      <div class="sidebar__header">
+        <span class="sidebar__title" [class.sidebar__title--hidden]="sidebarCollapsed">{{ t.t('app.sidebarTitle') }}</span>
+        <button class="sidebar__toggle" (click)="toggleSidebar()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="14" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar__nav">
+        <a class="sidebar__link" (click)="closeSidebarOnMobile()" routerLink="/" routerLinkActive="sidebar__link--active" [routerLinkActiveOptions]="{ exact: true }">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span class="sidebar__link-text">{{ t.t('app.navHome') }}</span>
+        </a>
+        <a class="sidebar__link" href="https://logisti.sa/ar/partners" target="_blank">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9h1"/><path d="M9 13h1"/><path d="M9 17h1"/></svg>
+          <span class="sidebar__link-text">{{ t.t('app.navPartners') }}</span>
+        </a>
+        <!-- سوق النقل (قائمة قابلة للطي) -->
+        <div class="sidebar__group" [class.sidebar__group--open]="marketMenuOpen">
+          <button class="sidebar__group-header" (click)="toggleMarketMenu()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span class="sidebar__link-text">{{ t.t('app.navMarket') }}</span>
+            <svg class="sidebar__group-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="sidebar__group-children">
+            <a class="sidebar__child-link" (click)="closeSidebarOnMobile()" routerLink="/" routerLinkActive="sidebar__child-link--active" [routerLinkActiveOptions]="{ exact: true }">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              <span class="sidebar__link-text">{{ t.t('app.navDirectory') }}</span>
+            </a>
+            <a class="sidebar__child-link" (click)="closeSidebarOnMobile()" routerLink="/create-request" routerLinkActive="sidebar__child-link--active">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+              <span class="sidebar__link-text">{{ t.t('app.navCreateRequest') }}</span>
+            </a>
+            <a class="sidebar__child-link" (click)="closeSidebarOnMobile()" routerLink="/my-requests" routerLinkActive="sidebar__child-link--active">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              <span class="sidebar__link-text">{{ t.t('app.navMyRequests') }}</span>
+            </a>
+            <a class="sidebar__child-link" (click)="closeSidebarOnMobile()" routerLink="/complaint" routerLinkActive="sidebar__child-link--active">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <span class="sidebar__link-text">{{ t.t('app.navComplaint') }}</span>
+            </a>
+          </div>
+        </div>
+        <a class="sidebar__link" (click)="closeSidebarOnMobile()" routerLink="/carrier" routerLinkActive="sidebar__link--active">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          <span class="sidebar__link-text">{{ t.t('app.navCarrier') }}</span>
+        </a>
+        <a class="sidebar__link" (click)="closeSidebarOnMobile()" routerLink="/admin" routerLinkActive="sidebar__link--active">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span class="sidebar__link-text">{{ t.t('app.navAdmin') }}</span>
+        </a>
+
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="app-content">
+      <div class="breadcrumb">
+        <span>{{ t.t('app.breadcrumbRoot') }}</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        <span class="breadcrumb__current">{{ t.t('app.breadcrumbCurrent') }}</span>
+      </div>
+
+      <router-outlet />
+    </main>
+  </div>
+</div>

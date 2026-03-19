@@ -1,0 +1,814 @@
+<div class="page">
+  <div class="page__header">
+    <h1 class="page__title">{{ t.t('req.title') }}</h1>
+    @if (totalNewOffers > 0) {
+      <span class="notification-badge">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        {{ totalNewOffers }} {{ t.t('req.newOffers') }}
+      </span>
+    }
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    @for (tab of tabs; track tab.key) {
+      <button
+        class="tabs__item"
+        [class.tabs__item--active]="activeTab === tab.key"
+        (click)="activeTab = tab.key; selectedRequest = null"
+      >
+        {{ t.t(tab.label) }}
+        <span class="tabs__count">{{ getTabCount(tab.key) }}</span>
+      </button>
+    }
+  </div>
+
+  <!-- Requests Table -->
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ t.t('req.requestId') }}</th>
+          <th>{{ t.t('req.status') }}</th>
+          <th>{{ t.t('req.from') }}</th>
+          <th>{{ t.t('req.to') }}</th>
+          <th>{{ t.t('req.shipmentType') }}</th>
+          <th>{{ t.t('req.weight') }}</th>
+          <th>{{ t.t('req.date') }}</th>
+          <th>{{ t.t('req.offers') }}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (req of filteredRequests; track req.id) {
+          <tr (click)="openDetails(req)">
+            <td class="table__id">{{ req.id }}</td>
+            <td>
+              <span class="status-badge" [attr.data-status]="req.status">{{ getStatusLabel(req.status) }}</span>
+            </td>
+            <td>{{ t.isArabic() ? req.origin : req.originEn }}</td>
+            <td>{{ t.isArabic() ? req.destination : req.destinationEn }}</td>
+            <td>{{ t.isArabic() ? req.shipmentType : req.shipmentTypeEn }}</td>
+            <td>{{ req.weight }}</td>
+            <td class="table__date">{{ req.createdDate }}</td>
+            <td>
+              @if (req.offersCount > 0) {
+                <span class="offers-count" [class.offers-count--new]="req.hasNewOffers">
+                  {{ req.offersCount }}
+                  @if (req.hasNewOffers) {
+                    <span class="offers-count__dot"></span>
+                  }
+                </span>
+              } @else {
+                <span class="no-offers">—</span>
+              }
+            </td>
+            <td>
+              <button class="btn btn--outline btn--sm" (click)="openDetails(req); $event.stopPropagation()">{{ t.t('req.viewDetails') }}</button>
+            </td>
+          </tr>
+        }
+        @if (filteredRequests.length === 0) {
+          <tr>
+            <td colspan="9" class="table__empty">{{ t.t('req.noRequests') }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ==================== DETAIL MODAL ==================== -->
+  @if (selectedRequest) {
+    <div class="modal-backdrop" (click)="closeDetails()">
+      <div class="modal modal--lg" (click)="$event.stopPropagation()">
+        <div class="modal__header">
+          <div class="modal__header-right">
+            <h2 class="modal__title">{{ t.t('req.requestId') }} {{ selectedRequest.id }}</h2>
+            <span class="status-badge" [attr.data-status]="selectedRequest.status">{{ getStatusLabel(selectedRequest.status) }}</span>
+          </div>
+          <button class="modal__close" (click)="closeDetails()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <!-- Detail Tabs -->
+        <div class="detail-tabs">
+          <button class="detail-tabs__item" [class.detail-tabs__item--active]="detailTab === 'info'" (click)="detailTab = 'info'">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            {{ t.t('req.orderInfo') }}
+          </button>
+          <button class="detail-tabs__item" [class.detail-tabs__item--active]="detailTab === 'offers'" (click)="detailTab = 'offers'">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg>
+            {{ t.t('req.offersTab') }}
+            @if (selectedRequest.offersCount > 0) {
+              <span class="detail-tabs__badge">{{ selectedRequest.offers.length }}</span>
+            }
+          </button>
+          @if (selectedRequest.status === 'in-progress' || selectedRequest.status === 'completed' || selectedRequest.status === 'accepted') {
+            <button class="detail-tabs__item" [class.detail-tabs__item--active]="detailTab === 'tracking'" (click)="detailTab = 'tracking'">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              {{ t.t('req.tracking') }}
+            </button>
+          }
+          <button class="detail-tabs__item" [class.detail-tabs__item--active]="detailTab === 'actions'" (click)="detailTab = 'actions'">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+            {{ t.t('req.actions') }}
+          </button>
+        </div>
+
+        <div class="modal__body">
+          <!-- ===== INFO TAB ===== -->
+          @if (detailTab === 'info') {
+            <div class="detail-section">
+              <h3 class="detail-section__title">{{ t.t('req.shipmentInfo') }}</h3>
+              <div class="detail-grid">
+                <div class="detail-item">
+                  <span class="detail-item__label">{{ t.t('req.shipmentType') }}</span>
+                  <span class="detail-item__value">{{ t.isArabic() ? selectedRequest.shipmentType : selectedRequest.shipmentTypeEn }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-item__label">{{ t.t('req.weight') }}</span>
+                  <span class="detail-item__value">{{ selectedRequest.weight }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-item__label">{{ t.t('req.dimensions') }}</span>
+                  <span class="detail-item__value">{{ t.isArabic() ? selectedRequest.dimensions : selectedRequest.dimensionsEn }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-item__label">{{ t.t('req.createdDate') }}</span>
+                  <span class="detail-item__value detail-item__value--ltr">{{ selectedRequest.createdDate }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-item__label">{{ t.t('req.expectedDate') }}</span>
+                  <span class="detail-item__value detail-item__value--ltr">{{ selectedRequest.expectedDate }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-item__label">{{ t.t('req.offersCount') }}</span>
+                  <span class="detail-item__value">{{ selectedRequest.offersCount }}</span>
+                </div>
+              </div>
+              @if (selectedRequest.specialInstructions) {
+                <div class="detail-note">
+                  <span class="detail-note__label">{{ t.t('req.specialInstructions') }}</span>
+                  <p class="detail-note__text">{{ t.isArabic() ? selectedRequest.specialInstructions : selectedRequest.specialInstructionsEn }}</p>
+                </div>
+              }
+            </div>
+
+            <div class="detail-section">
+              <h3 class="detail-section__title">{{ t.t('req.routeInfo') }}</h3>
+              <div class="route-display">
+                <div class="route-display__point">
+                  <div class="route-display__dot route-display__dot--start"></div>
+                  <div>
+                    <span class="route-display__label">{{ t.t('req.originPoint') }}</span>
+                    <span class="route-display__city">{{ t.isArabic() ? selectedRequest.origin : selectedRequest.originEn }}</span>
+                  </div>
+                </div>
+                <div class="route-display__line"></div>
+                <div class="route-display__point">
+                  <div class="route-display__dot route-display__dot--end"></div>
+                  <div>
+                    <span class="route-display__label">{{ t.t('req.destPoint') }}</span>
+                    <span class="route-display__city">{{ t.isArabic() ? selectedRequest.destination : selectedRequest.destinationEn }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Accepted Offer Summary -->
+            @if (selectedRequest.acceptedOffer) {
+              <div class="detail-section">
+                <h3 class="detail-section__title">{{ t.t('req.selectedCarrier') }}</h3>
+                <div class="accepted-carrier">
+                  <div class="accepted-carrier__logo">{{ selectedRequest!.acceptedOffer!.carrierLogo }}</div>
+                  <div class="accepted-carrier__info">
+                    <span class="accepted-carrier__name">{{ t.isArabic() ? selectedRequest!.acceptedOffer!.carrierName : selectedRequest!.acceptedOffer!.carrierNameEn }}</span>
+                    <div class="accepted-carrier__meta">
+                      <span>{{ selectedRequest.acceptedOffer.priceFormatted }} {{ t.t('create.sar') }}</span>
+                      <span class="accepted-carrier__sep">|</span>
+                      <span>{{ t.isArabic() ? selectedRequest.acceptedOffer.deliveryDays : selectedRequest.acceptedOffer.deliveryDaysEn }}</span>
+                      <span class="accepted-carrier__sep">|</span>
+                      <span class="accepted-carrier__rating">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        {{ selectedRequest.acceptedOffer.rating }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            }
+          }
+
+          <!-- ===== OFFERS TAB ===== -->
+          @if (detailTab === 'offers') {
+            @if (selectedRequest.offers.length > 0) {
+              <div class="detail-section">
+                <div class="detail-section__header">
+                  <h3 class="detail-section__title">{{ t.t('req.carrierOffers') }} ({{ selectedRequest.offers.length }})</h3>
+                  <div class="sort-controls">
+                    <span class="sort-controls__label">{{ t.t('req.sortBy') }}</span>
+                    <button class="sort-controls__btn" [class.sort-controls__btn--active]="offerSortField === 'price'" (click)="sortOffers('price')">
+                      {{ t.t('req.price') }}
+                      @if (offerSortField === 'price') {
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" [style.transform]="offerSortAsc ? 'rotate(0)' : 'rotate(180deg)'"><polyline points="18 15 12 9 6 15"/></svg>
+                      }
+                    </button>
+                    <button class="sort-controls__btn" [class.sort-controls__btn--active]="offerSortField === 'rating'" (click)="sortOffers('rating')">
+                      {{ t.t('req.rating') }}
+                      @if (offerSortField === 'rating') {
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" [style.transform]="offerSortAsc ? 'rotate(0)' : 'rotate(180deg)'"><polyline points="18 15 12 9 6 15"/></svg>
+                      }
+                    </button>
+                    <button class="sort-controls__btn" [class.sort-controls__btn--active]="offerSortField === 'deliveryDays'" (click)="sortOffers('deliveryDays')">
+                      {{ t.t('req.deliveryTime') }}
+                      @if (offerSortField === 'deliveryDays') {
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" [style.transform]="offerSortAsc ? 'rotate(0)' : 'rotate(180deg)'"><polyline points="18 15 12 9 6 15"/></svg>
+                      }
+                    </button>
+                  </div>
+                </div>
+
+                <div class="offers-table-wrap">
+                  <table class="offers-table">
+                    <thead>
+                      <tr>
+                        <th>{{ t.t('req.carrier') }}</th>
+                        <th>{{ t.t('req.price') }}</th>
+                        <th>{{ t.t('req.deliveryTime') }}</th>
+                        <th>{{ t.t('req.rating') }}</th>
+                        <th>{{ t.t('req.vehicleType') }}</th>
+                        <th>{{ t.t('req.insurance') }}</th>
+                        <th>{{ t.t('req.statusCol') }}</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (offer of sortedOffers; track offer.id) {
+                        <tr [class.offers-table__row--accepted]="offer.status === 'accepted'" [class.offers-table__row--rejected]="offer.status === 'rejected'">
+                          <td>
+                            <div class="carrier-cell">
+                              <span class="carrier-cell__logo">{{ offer.carrierLogo }}</span>
+                              <div>
+                                <span class="carrier-cell__name">{{ t.isArabic() ? offer.carrierName : offer.carrierNameEn }}</span>
+                                <span class="carrier-cell__trips">{{ offer.tripsCount }} {{ t.t('req.trip') }}</span>
+                              </div>
+                            </div>
+                          </td>
+                          <td class="offers-table__price">{{ offer.priceFormatted }} {{ t.t('create.sar') }}</td>
+                          <td>{{ t.isArabic() ? offer.deliveryDays : offer.deliveryDaysEn }}</td>
+                          <td>
+                            <span class="rating-inline">
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                              {{ offer.rating }}
+                            </span>
+                          </td>
+                          <td>{{ t.isArabic() ? offer.vehicleType : offer.vehicleTypeEn }}</td>
+                          <td>
+                            @if (offer.insurance) {
+                              <span class="insurance-badge insurance-badge--yes">{{ t.t('req.insured') }}</span>
+                            } @else {
+                              <span class="insurance-badge insurance-badge--no">{{ t.t('req.notInsured') }}</span>
+                            }
+                          </td>
+                          <td>
+                            @if (offer.status === 'accepted') {
+                              <span class="offer-status offer-status--accepted">{{ t.t('req.accepted') }}</span>
+                            } @else if (offer.status === 'rejected') {
+                              <span class="offer-status offer-status--rejected">{{ t.t('req.rejected') }}</span>
+                            } @else {
+                              <span class="offer-status offer-status--pending">{{ t.t('req.underReview') }}</span>
+                            }
+                          </td>
+                          <td>
+                            <div class="offer-actions">
+                              @if (offer.status === 'pending') {
+                                <button class="btn btn--primary btn--sm" (click)="promptAcceptOffer(offer)">{{ t.t('req.accept') }}</button>
+                              }
+                              <button class="btn btn--ghost btn--sm" (click)="openChat(offer)">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                                @if (offer.chat && offer.chat.length > 0) {
+                                  <span class="chat-indicator">{{ offer.chat.length }}</span>
+                                }
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            } @else {
+              <div class="empty-state">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg>
+                <p>{{ t.t('req.noOffersYet') }}</p>
+                <span class="empty-state__sub">{{ t.t('req.notifyOnOffers') }}</span>
+              </div>
+            }
+          }
+
+          <!-- ===== TRACKING TAB ===== -->
+          @if (detailTab === 'tracking') {
+            <div class="detail-section">
+              <h3 class="detail-section__title">{{ t.t('req.executionSteps') }}</h3>
+              <div class="timeline">
+                @for (step of executionSteps; track step.key; let i = $index; let last = $last) {
+                  <div class="timeline__item" [class.timeline__item--completed]="isStepCompleted(step.key)" [class.timeline__item--current]="isStepCurrent(step.key)" [class.timeline__item--last]="last">
+                    <div class="timeline__marker">
+                      @if (isStepCompleted(step.key) && !isStepCurrent(step.key)) {
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                      }
+                    </div>
+                    @if (!last) {
+                      <div class="timeline__line"></div>
+                    }
+                    <div class="timeline__content">
+                      <span class="timeline__label">{{ t.t(step.label) }}</span>
+                      @if (getStepDate(step.key)) {
+                        <span class="timeline__date">{{ getStepDate(step.key) }}</span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+
+            @if (selectedRequest.vehicle) {
+              <div class="detail-section">
+                <h3 class="detail-section__title">{{ t.t('req.vehicleDriver') }}</h3>
+                <div class="vehicle-card">
+                  <div class="vehicle-card__section">
+                    <div class="vehicle-card__icon">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                    </div>
+                    <div class="vehicle-card__details">
+                      <div class="vehicle-card__row">
+                        <span class="vehicle-card__label">{{ t.t('req.vehicleTypeLabel') }}</span>
+                        <span class="vehicle-card__value">{{ t.isArabic() ? selectedRequest.vehicle.vehicleType : selectedRequest.vehicle.vehicleTypeEn }}</span>
+                      </div>
+                      <div class="vehicle-card__row">
+                        <span class="vehicle-card__label">{{ t.t('req.model') }}</span>
+                        <span class="vehicle-card__value">{{ selectedRequest.vehicle.vehicleModel }}</span>
+                      </div>
+                      <div class="vehicle-card__row">
+                        <span class="vehicle-card__label">{{ t.t('req.plateNumber') }}</span>
+                        <span class="vehicle-card__value vehicle-card__value--plate">{{ selectedRequest.vehicle.plateNumber }}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="vehicle-card__divider"></div>
+                  <div class="vehicle-card__section">
+                    <div class="vehicle-card__icon">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </div>
+                    <div class="vehicle-card__details">
+                      <div class="vehicle-card__row">
+                        <span class="vehicle-card__label">{{ t.t('req.driverName') }}</span>
+                        <span class="vehicle-card__value">{{ t.isArabic() ? selectedRequest.vehicle.driverName : selectedRequest.vehicle.driverNameEn }}</span>
+                      </div>
+                      <div class="vehicle-card__row">
+                        <span class="vehicle-card__label">{{ t.t('req.driverPhone') }}</span>
+                        <span class="vehicle-card__value vehicle-card__value--ltr">{{ selectedRequest.vehicle.driverPhone }}</span>
+                      </div>
+                      <div class="vehicle-card__row">
+                        <span class="vehicle-card__label">{{ t.t('req.driverLicense') }}</span>
+                        <span class="vehicle-card__value vehicle-card__value--ltr">{{ selectedRequest.vehicle.driverLicense }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            }
+          }
+
+          <!-- ===== ACTIONS TAB ===== -->
+          @if (detailTab === 'actions') {
+            <div class="actions-grid">
+              @if (canEdit(selectedRequest)) {
+                <button class="action-card" (click)="openEditModal()">
+                  <div class="action-card__icon action-card__icon--edit">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  </div>
+                  <span class="action-card__title">{{ t.t('req.editRequest') }}</span>
+                  <span class="action-card__desc">{{ t.t('req.editDesc') }}</span>
+                </button>
+              }
+              @if (canCancel(selectedRequest)) {
+                <button class="action-card" (click)="openCancelModal()">
+                  <div class="action-card__icon action-card__icon--cancel">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                  </div>
+                  <span class="action-card__title">{{ t.t('req.cancelRequest') }}</span>
+                  <span class="action-card__desc">{{ t.t('req.cancelDesc') }}</span>
+                </button>
+              }
+              @if (canConfirmDelivery(selectedRequest)) {
+                <button class="action-card" (click)="openDeliveryModal()">
+                  <div class="action-card__icon action-card__icon--delivery">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                  </div>
+                  <span class="action-card__title">{{ t.t('req.confirmDelivery') }}</span>
+                  <span class="action-card__desc">{{ t.t('req.confirmDeliveryDesc') }}</span>
+                </button>
+              }
+              @if (canRate(selectedRequest)) {
+                <button class="action-card" (click)="openRateModal()">
+                  <div class="action-card__icon action-card__icon--rate">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  </div>
+                  <span class="action-card__title">{{ t.t('req.rateCarrier') }}</span>
+                  <span class="action-card__desc">{{ t.t('req.rateDesc') }}</span>
+                </button>
+              }
+              @if (canReport(selectedRequest)) {
+                <button class="action-card" (click)="openReportModal()">
+                  <div class="action-card__icon action-card__icon--report">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                  </div>
+                  <span class="action-card__title">{{ t.t('req.reportIssue') }}</span>
+                  <span class="action-card__desc">{{ t.t('req.reportDesc') }}</span>
+                </button>
+              }
+              @if (selectedRequest.acceptedOffer) {
+                <button class="action-card" (click)="openContactCarrierModal()">
+                  <div class="action-card__icon action-card__icon--contact">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  </div>
+                  <span class="action-card__title">{{ t.t('req.contactCarrier') }}</span>
+                  <span class="action-card__desc">{{ t.t('req.contactDesc') }}</span>
+                </button>
+              }
+              @if (selectedRequest.rated) {
+                <div class="action-card action-card--done">
+                  <div class="action-card__icon action-card__icon--done">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  </div>
+                  <span class="action-card__title">{{ t.t('req.rated') }}</span>
+                  <span class="action-card__desc">{{ t.t('req.ratedDesc') }}</span>
+                </div>
+              }
+              @if (selectedRequest.deliveryConfirmed && !canRate(selectedRequest) && selectedRequest.rated) {
+                <div class="action-card action-card--done">
+                  <div class="action-card__icon action-card__icon--done">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  </div>
+                  <span class="action-card__title">{{ t.t('req.deliveryConfirmed') }}</span>
+                  <span class="action-card__desc">{{ t.t('req.deliveryConfirmedDesc') }}</span>
+                </div>
+              }
+              @if (selectedRequest.status === 'cancelled') {
+                <div class="cancel-reason-display">
+                  <span class="cancel-reason-display__label">{{ t.t('req.cancelReason') }}</span>
+                  <p class="cancel-reason-display__text">{{ selectedRequest.cancelReason || t.t('req.noReasonGiven') }}</p>
+                </div>
+              }
+              @if (!canEdit(selectedRequest) && !canCancel(selectedRequest) && !canConfirmDelivery(selectedRequest) && !canRate(selectedRequest) && !canReport(selectedRequest) && selectedRequest.status !== 'cancelled' && !selectedRequest.rated) {
+                <div class="empty-state empty-state--sm">
+                  <p>{{ t.t('req.noActionsAvailable') }}</p>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ==================== CANCEL MODAL ==================== -->
+  @if (showCancelModal) {
+    <div class="modal-backdrop" (click)="showCancelModal = false">
+      <div class="modal modal--sm" (click)="$event.stopPropagation()">
+        <div class="modal__header">
+          <h2 class="modal__title">{{ t.t('req.cancelTitle') }}</h2>
+          <button class="modal__close" (click)="showCancelModal = false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="modal__body">
+          <div class="warning-banner">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span>{{ t.t('req.irreversible') }}</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">{{ t.t('req.cancelReasonLabel') }} <span class="form-required">*</span></label>
+            <textarea class="form-textarea" [(ngModel)]="cancelReason" [placeholder]="t.t('req.cancelPlaceholder')" rows="4"></textarea>
+          </div>
+        </div>
+        <div class="modal__footer">
+          <button class="btn btn--outline" (click)="showCancelModal = false">{{ t.t('req.back') }}</button>
+          <button class="btn btn--danger" [disabled]="!cancelReason.trim()" (click)="confirmCancel()">{{ t.t('req.confirmCancel') }}</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ==================== EDIT MODAL ==================== -->
+  @if (showEditModal) {
+    <div class="modal-backdrop" (click)="showEditModal = false">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal__header">
+          <h2 class="modal__title">{{ t.t('req.editTitle') }}</h2>
+          <button class="modal__close" (click)="showEditModal = false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="modal__body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">{{ t.t('req.shipmentType') }}</label>
+              <input class="form-input" type="text" [(ngModel)]="editForm.shipmentType" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">{{ t.t('req.weight') }}</label>
+              <input class="form-input" type="text" [(ngModel)]="editForm.weight" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">{{ t.t('req.dimensions') }}</label>
+              <input class="form-input" type="text" [(ngModel)]="editForm.dimensions" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">{{ t.t('req.expectedDate') }}</label>
+              <input class="form-input" type="date" [(ngModel)]="editForm.expectedDate" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">{{ t.t('req.specialInstructions') }}</label>
+            <textarea class="form-textarea" [(ngModel)]="editForm.specialInstructions" rows="3" placeholder="..."></textarea>
+          </div>
+        </div>
+        <div class="modal__footer">
+          <button class="btn btn--outline" (click)="showEditModal = false">{{ t.t('req.cancel') }}</button>
+          <button class="btn btn--primary" (click)="confirmEdit()">{{ t.t('req.saveChanges') }}</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ==================== DELIVERY CONFIRMATION MODAL ==================== -->
+  @if (showDeliveryModal) {
+    <div class="modal-backdrop" (click)="showDeliveryModal = false">
+      <div class="modal modal--sm" (click)="$event.stopPropagation()">
+        <div class="modal__header">
+          <h2 class="modal__title">{{ t.t('req.deliveryTitle') }}</h2>
+          <button class="modal__close" (click)="showDeliveryModal = false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="modal__body">
+          <div class="form-group">
+            <label class="form-label">{{ t.t('req.receiverName') }} <span class="form-required">*</span></label>
+            <input class="form-input" type="text" [(ngModel)]="deliveryForm.receiverName" [placeholder]="t.t('req.receiverPlaceholder')" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">{{ t.t('req.deliveryDateLabel') }}</label>
+            <input class="form-input" type="date" [(ngModel)]="deliveryForm.deliveryDate" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">{{ t.t('req.deliveryNotes') }}</label>
+            <textarea class="form-textarea" [(ngModel)]="deliveryForm.notes" rows="3" [placeholder]="t.t('req.deliveryNotesPlaceholder')"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-checkbox">
+              <input type="checkbox" [(ngModel)]="deliveryForm.hasPhoto" />
+              <span class="form-checkbox__box"></span>
+              <span class="form-checkbox__label">{{ t.t('req.attachPhoto') }}</span>
+            </label>
+            @if (deliveryForm.hasPhoto) {
+              <div class="file-upload">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <span>{{ t.t('req.clickToUpload') }}</span>
+              </div>
+            }
+          </div>
+        </div>
+        <div class="modal__footer">
+          <button class="btn btn--outline" (click)="showDeliveryModal = false">{{ t.t('req.cancel') }}</button>
+          <button class="btn btn--primary" [disabled]="!deliveryForm.receiverName.trim()" (click)="confirmDelivery()">{{ t.t('req.confirmDelivery') }}</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ==================== RATE CARRIER MODAL ==================== -->
+  @if (showRateModal) {
+    <div class="modal-backdrop" (click)="showRateModal = false">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal__header">
+          <h2 class="modal__title">{{ t.t('req.rateTitle') }}</h2>
+          <button class="modal__close" (click)="showRateModal = false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="modal__body">
+          @if (selectedRequest?.acceptedOffer) {
+            <div class="rate-carrier-info">
+              <span class="rate-carrier-info__logo">{{ selectedRequest!.acceptedOffer!.carrierLogo }}</span>
+              <span class="rate-carrier-info__name">{{ selectedRequest!.acceptedOffer!.carrierName }}</span>
+            </div>
+          }
+
+          <div class="rating-criteria-list">
+            @for (criteria of ratingCriteriaLabels; track criteria.key) {
+              <div class="rating-criteria">
+                <span class="rating-criteria__label">{{ t.t(criteria.label) }}</span>
+                <div class="rating-stars">
+                  @for (star of starsArray(5); track star) {
+                    <button class="rating-stars__star" [class.rating-stars__star--filled]="star <= ratingForm[criteria.key]" (click)="setRating(criteria.key, star)">
+                      <svg width="20" height="20" viewBox="0 0 24 24" [attr.fill]="star <= ratingForm[criteria.key] ? '#f59e0b' : 'none'" [attr.stroke]="star <= ratingForm[criteria.key] ? '#f59e0b' : 'currentColor'" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+
+          @if (averageRating > 0) {
+            <div class="rating-average">
+              <span class="rating-average__label">{{ t.t('req.overallAvg') }}</span>
+              <span class="rating-average__value">{{ averageRating }}</span>
+              <span class="rating-average__max">/ 5</span>
+            </div>
+          }
+
+          <div class="form-group">
+            <label class="form-label">{{ t.t('req.commentLabel') }}</label>
+            <textarea class="form-textarea" [(ngModel)]="ratingForm.comment" rows="3" [placeholder]="t.t('req.commentPlaceholder')"></textarea>
+          </div>
+        </div>
+        <div class="modal__footer">
+          <button class="btn btn--outline" (click)="showRateModal = false">{{ t.t('req.cancel') }}</button>
+          <button class="btn btn--primary" [disabled]="averageRating === 0" (click)="confirmRating()">{{ t.t('req.submitRating') }}</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ==================== REPORT ISSUE MODAL ==================== -->
+  @if (showReportModal) {
+    <div class="modal-backdrop" (click)="showReportModal = false">
+      <div class="modal modal--sm" (click)="$event.stopPropagation()">
+        <div class="modal__header">
+          <h2 class="modal__title">{{ t.t('req.reportTitle') }}</h2>
+          <button class="modal__close" (click)="showReportModal = false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="modal__body">
+          <div class="form-group">
+            <label class="form-label">{{ t.t('req.issueType') }} <span class="form-required">*</span></label>
+            <select class="form-select" [(ngModel)]="reportForm.type">
+              <option value="" disabled>{{ t.t('req.selectIssueType') }}</option>
+              @for (type of reportTypes; track type) {
+                <option [value]="type">{{ t.t(type) }}</option>
+              }
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">{{ t.t('req.issueDesc') }} <span class="form-required">*</span></label>
+            <textarea class="form-textarea" [(ngModel)]="reportForm.description" rows="4" [placeholder]="t.t('req.issueDescPlaceholder')"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-checkbox">
+              <input type="checkbox" [(ngModel)]="reportForm.hasEvidence" />
+              <span class="form-checkbox__box"></span>
+              <span class="form-checkbox__label">{{ t.t('req.attachEvidence') }}</span>
+            </label>
+            @if (reportForm.hasEvidence) {
+              <div class="file-upload">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>{{ t.t('req.uploadFiles') }}</span>
+              </div>
+            }
+          </div>
+        </div>
+        <div class="modal__footer">
+          <button class="btn btn--outline" (click)="showReportModal = false">{{ t.t('req.cancel') }}</button>
+          <button class="btn btn--danger" [disabled]="!reportForm.type || !reportForm.description.trim()" (click)="confirmReport()">{{ t.t('req.submitReport') }}</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ==================== CHAT MODAL ==================== -->
+  @if (showChatModal && chatOffer) {
+    <div class="modal-backdrop" (click)="closeChatModal()">
+      <div class="modal modal--chat" (click)="$event.stopPropagation()">
+        <div class="modal__header">
+          <div class="modal__header-right">
+            <h2 class="modal__title">{{ t.t('req.chatWith') }} {{ chatOffer.carrierName }}</h2>
+          </div>
+          <button class="modal__close" (click)="closeChatModal()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="chat-body">
+          @if (!chatOffer.chat || chatOffer.chat.length === 0) {
+            <div class="chat-empty">
+              <p>{{ t.t('req.noMessages') }}</p>
+              <span>{{ t.t('req.startChat') }}</span>
+            </div>
+          }
+          @for (msg of chatOffer.chat || []; track $index) {
+            <div class="chat-msg" [class.chat-msg--me]="msg.sender === 'me'" [class.chat-msg--carrier]="msg.sender === 'carrier'">
+              <div class="chat-msg__bubble">
+                <p class="chat-msg__text">{{ msg.text }}</p>
+                <span class="chat-msg__time">{{ msg.time }}</span>
+              </div>
+            </div>
+          }
+        </div>
+        <div class="chat-input">
+          <input class="chat-input__field" type="text" [(ngModel)]="chatMessage" [placeholder]="t.t('req.typeMessage')" (keyup.enter)="sendMessage()" />
+          <button class="chat-input__send" (click)="sendMessage()" [disabled]="!chatMessage.trim()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ==================== ACCEPT OFFER CONFIRM ==================== -->
+  @if (showAcceptConfirm && offerToAccept) {
+    <div class="modal-backdrop modal-backdrop--top" (click)="cancelAcceptOffer()">
+      <div class="modal modal--sm" (click)="$event.stopPropagation()">
+        <div class="modal__header">
+          <h2 class="modal__title">{{ t.t('req.confirmAccept') }}</h2>
+          <button class="modal__close" (click)="cancelAcceptOffer()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="modal__body">
+          <div class="confirm-accept">
+            <div class="confirm-accept__carrier">
+              <span class="confirm-accept__logo">{{ offerToAccept.carrierLogo }}</span>
+              <div>
+                <span class="confirm-accept__name">{{ offerToAccept.carrierName }}</span>
+                <span class="confirm-accept__price">{{ offerToAccept.priceFormatted }} {{ t.t('create.sar') }}</span>
+              </div>
+            </div>
+            <p class="confirm-accept__note">{{ t.t('req.acceptNote') }}</p>
+          </div>
+        </div>
+        <div class="modal__footer">
+          <button class="btn btn--outline" (click)="cancelAcceptOffer()">{{ t.t('req.back') }}</button>
+          <button class="btn btn--primary" (click)="confirmAcceptOffer()">{{ t.t('req.confirmAcceptBtn') }}</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ==================== CONTACT CARRIER MODAL ==================== -->
+  @if (showContactModal && selectedRequest?.acceptedOffer) {
+    <div class="modal-backdrop" (click)="showContactModal = false">
+      <div class="modal modal--sm" (click)="$event.stopPropagation()">
+        <div class="modal__header">
+          <h2 class="modal__title">{{ t.t('req.contactTitle') }}</h2>
+          <button class="modal__close" (click)="showContactModal = false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="modal__body">
+          <div class="contact-carrier">
+            <div class="contact-carrier__header">
+              <span class="contact-carrier__logo">{{ selectedRequest!.acceptedOffer!.carrierLogo }}</span>
+              <span class="contact-carrier__name">{{ selectedRequest!.acceptedOffer!.carrierName }}</span>
+            </div>
+            <div class="contact-carrier__methods">
+              <div class="contact-carrier__method">
+                <div class="contact-carrier__method-icon contact-carrier__method-icon--chat">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </div>
+                <div class="contact-carrier__method-info">
+                  <span class="contact-carrier__method-title">{{ t.t('req.chatPlatform') }}</span>
+                  <span class="contact-carrier__method-desc">{{ t.t('req.chatPlatformDesc') }}</span>
+                </div>
+                <button class="btn btn--primary btn--sm" (click)="showContactModal = false; detailTab = 'offers'; openChat(selectedRequest!.acceptedOffer!)">{{ t.t('req.openChat') }}</button>
+              </div>
+              <div class="contact-carrier__method">
+                <div class="contact-carrier__method-icon contact-carrier__method-icon--phone">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                </div>
+                <div class="contact-carrier__method-info">
+                  <span class="contact-carrier__method-title">{{ t.t('req.phoneCall') }}</span>
+                  <span class="contact-carrier__method-desc" dir="ltr">+966 5X XXX XXXX</span>
+                </div>
+                <a class="btn btn--outline btn--sm" href="tel:+966500000000">{{ t.t('req.call') }}</a>
+              </div>
+              <div class="contact-carrier__method">
+                <div class="contact-carrier__method-icon contact-carrier__method-icon--email">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                </div>
+                <div class="contact-carrier__method-info">
+                  <span class="contact-carrier__method-title">{{ t.t('req.email') }}</span>
+                  <span class="contact-carrier__method-desc" dir="ltr">carrier&#64;example.com</span>
+                </div>
+                <a class="btn btn--outline btn--sm" href="mailto:carrier@example.com">{{ t.t('req.send') }}</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>
